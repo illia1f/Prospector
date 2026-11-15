@@ -1,0 +1,83 @@
+# Sections are ordered by how much a leak would hurt. Patterns follow
+# https://git-scm.com/docs/gitignore (a trailing / matches directories only).
+
+# ---------------------------------------------------------------------------
+# Personal data (yours and other people's): never commit
+# ---------------------------------------------------------------------------
+data/
+# Ignore the contents, not the folder, so the .gitkeep placeholder can be re-included.
+imports/*
+!imports/.gitkeep
+# SQLite database plus its WAL, shared-memory and rollback-journal side files;
+# the side files hold the same personal data as the database.
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+
+# ---------------------------------------------------------------------------
+# Secrets and machine-local settings
+# ---------------------------------------------------------------------------
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+# Agent configs and skill stubs: generated per machine by scripts/setup/ (docs/guide/setup.md). The MCP
+# configs hold machine paths and the chosen run mode. Their sources (.agents/skills/, .agents/permissions.json,
+# tools/Prospector.AgentSetup) are committed.
+.agents/mcp.json
+.mcp.json
+.claude/settings.json
+# Claude Code only: a one-line @AGENTS.md import, created by setup when missing (AGENTS.md is the shared source).
+CLAUDE.md
+.codex/config.toml
+.claude/skills/
+# Skill copies from setups that predate .agents/skills/; setup now deletes them.
+.codex/skills/
+# MSBuild binary logs capture environment variables, which can include secrets.
+*.binlog
+
+# ---------------------------------------------------------------------------
+# .NET build, publish and test output
+# ---------------------------------------------------------------------------
+[Bb]in/
+[Oo]bj/
+artifacts/
+publish/
+[Tt]est[Rr]esults/
+*.log
+
+# ---------------------------------------------------------------------------
+# IDEs and editors
+# ---------------------------------------------------------------------------
+# Visual Studio
+.vs/
+*.user
+*.suo
+
+# JetBrains Rider / ReSharper
+.idea/
+*.DotSettings.user
+
+# VS Code: share launch configs, tasks and recommended extensions; keep personal settings out.
+.vscode/*
+!.vscode/launch.json
+!.vscode/tasks.json
+!.vscode/extensions.json
+
+# Vim / Emacs
+*.swp
+*~
+
+# ---------------------------------------------------------------------------
+# Operating system
+# ---------------------------------------------------------------------------
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---------------------------------------------------------------------------
+# Agent working files
+# ---------------------------------------------------------------------------
+# Throwaway notes (docs/agents/rules/file-placement.md)
+docs/agents/scratch/

@@ -1,0 +1,9 @@
+# Single home for line endings. Git stores text files with LF and converts on checkout
+# (CRLF on Windows with core.autocrlf=true). Binary files are detected automatically.
+* text=auto
+
+# Shell scripts keep LF everywhere: bash fails on CRLF ("$'\r': command not found").
+*.sh text eol=lf
+
+# Batch files keep CRLF everywhere: cmd.exe misreads LF-only files (labels and GOTO break).
+*.cmd text eol=crlf
