@@ -1,0 +1,25 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path=".editorconfig" />
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Packages.props" />
+    <File Path="global.json" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/Prospector.Domain/Prospector.Domain.csproj" />
+    <Project Path="src/Prospector.Application/Prospector.Application.csproj" />
+    <Project Path="src/Prospector.Infrastructure/Prospector.Infrastructure.csproj" />
+    <Project Path="src/Prospector.Mcp/Prospector.Mcp.csproj" />
+    <Project Path="src/Prospector.Web/Prospector.Web.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/Prospector.AgentSetup/Prospector.AgentSetup.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <File Path="tests/Directory.Build.props" />
+    <Project Path="tests/Prospector.Domain.Tests/Prospector.Domain.Tests.csproj" />
+    <Project Path="tests/Prospector.Application.Tests/Prospector.Application.Tests.csproj" />
+    <Project Path="tests/Prospector.Infrastructure.Tests/Prospector.Infrastructure.Tests.csproj" />
+    <Project Path="tests/Prospector.AgentSetup.Tests/Prospector.AgentSetup.Tests.csproj" />
+  </Folder>
+</Solution>
