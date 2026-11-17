@@ -1,0 +1,7 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Prospector.Application\Prospector.Application.csproj" />
+  </ItemGroup>
+
+</Project>
