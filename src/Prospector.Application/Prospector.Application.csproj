@@ -1,0 +1,9 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Use cases, ports (interfaces Infrastructure implements) and DTOs. References Domain only. -->
+
+  <ItemGroup>
+    <ProjectReference Include="..\Prospector.Domain\Prospector.Domain.csproj" />
+  </ItemGroup>
+
+</Project>
