@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Prints the agents' configs (.mcp.json, .claude/settings.json, .codex/config.toml) for scripts/setup/. Dev tooling, not part of the app. -->
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Prospector.AgentSetup.Tests" />
+  </ItemGroup>
+
+</Project>
