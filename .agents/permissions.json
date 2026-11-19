@@ -1,0 +1,23 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__clay__search-contacts",
+      "mcp__clay__search-companies",
+      "mcp__clay__load-more-search-results",
+      "mcp__clay__get-task-context",
+      "mcp__clay__get-task",
+      "mcp__clay__list_subroutines",
+      "mcp__clay__get-current-workspace"
+    ],
+    "ask": [
+      "mcp__clay__search-contacts-by-name",
+      "mcp__clay__query-objects",
+      "mcp__clay__ask-question-about-accounts",
+      "mcp__clay__add-contact-data-points",
+      "mcp__clay__add-company-data-points",
+      "mcp__clay__run_subroutine",
+      "mcp__clay__run_subroutine_direct"
+    ],
+    "deny": []
+  }
+}
