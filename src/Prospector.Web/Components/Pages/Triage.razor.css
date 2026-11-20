@@ -1,0 +1,11 @@
+.queue {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.pager {
+    display: flex;
+    justify-content: center;
+    margin-top: 24px;
+}

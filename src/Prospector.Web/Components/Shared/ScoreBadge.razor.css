@@ -1,0 +1,31 @@
+.score {
+    display: inline-grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--mud-default-borderradius);
+    font-size: 1.0625rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.score--strong {
+    color: var(--mud-palette-success);
+    background-color: rgba(var(--mud-palette-success-rgb), 0.12);
+}
+
+.score--fair {
+    color: var(--mud-palette-warning);
+    background-color: rgba(var(--mud-palette-warning-rgb), 0.12);
+}
+
+.score--weak {
+    color: var(--mud-palette-text-secondary);
+    background-color: var(--mud-palette-background-gray);
+}
+
+.score--none {
+    color: var(--mud-palette-text-disabled);
+    border: 1px dashed var(--mud-palette-lines-inputs);
+}

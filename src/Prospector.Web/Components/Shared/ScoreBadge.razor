@@ -1,0 +1,21 @@
+@using System.Globalization
+
+<span class="score @Band" title="@Label">@(Score?.ToString(CultureInfo.CurrentCulture) ?? "–")</span>
+
+@code {
+    /// <summary>
+    /// The evaluator's 0–10 score; null while the prospect is unscored.
+    /// </summary>
+    [Parameter]
+    public int? Score { get; set; }
+
+    private string Band => Score switch
+    {
+        null => "score--none",
+        >= 8 => "score--strong",
+        >= 5 => "score--fair",
+        _ => "score--weak",
+    };
+
+    private string Label => Score is null ? "Not scored yet" : $"Score {Score} of 10";
+}

@@ -1,0 +1,58 @@
+.prospect {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 16px 20px;
+    border: 1px solid var(--mud-palette-lines-default);
+    border-radius: var(--mud-default-borderradius);
+    background-color: var(--mud-palette-surface);
+    transition: border-color 120ms ease, opacity 120ms ease;
+}
+
+    .prospect:hover {
+        border-color: var(--mud-palette-lines-inputs);
+    }
+
+.prospect--pending {
+    opacity: 0.55;
+}
+
+.prospect__body {
+    display: flex;
+    flex: 1 1 320px;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.prospect__reasons {
+    margin: 8px 0 6px;
+    padding-left: 12px;
+    border-left: 3px solid var(--mud-palette-lines-inputs);
+    color: var(--mud-palette-text-primary);
+    font-size: 0.875rem;
+}
+
+.prospect__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+::deep .prospect__name {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+/* The least consequential action reads quietest: muted text, not the primary text colour. */
+::deep .prospect__snooze:not(:disabled) {
+    color: var(--mud-palette-text-secondary);
+}
+
+::deep .prospect__external {
+    color: var(--mud-palette-text-secondary);
+    font-size: 1rem;
+}

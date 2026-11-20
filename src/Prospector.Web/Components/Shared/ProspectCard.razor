@@ -1,0 +1,80 @@
+@using Prospector.Application.Prospects
+
+<article class="prospect @(Pending ? "prospect--pending" : null)" aria-busy="@Pending">
+    <ScoreBadge Score="Prospect.Score" />
+
+    <div class="prospect__body">
+        @if (Prospect.ProfileUrl is not null)
+        {
+            <MudLink Href="@Prospect.ProfileUrl" Target="_blank" rel="noopener noreferrer" Typo="Typo.subtitle1"
+                     Underline="Underline.Hover" Class="prospect__name">
+                @Prospect.Name
+                <MudIcon Icon="@Icons.Material.Rounded.OpenInNew" Size="Size.Small" Class="prospect__external" />
+            </MudLink>
+        }
+        else
+        {
+            <MudText Typo="Typo.subtitle1">@Prospect.Name</MudText>
+        }
+
+        @if (Headline.Length > 0)
+        {
+            <MudText Typo="Typo.body2" Class="mud-text-secondary">@Headline</MudText>
+        }
+
+        @if (!string.IsNullOrWhiteSpace(Prospect.ScoreReasons))
+        {
+            <p class="prospect__reasons">@Prospect.ScoreReasons</p>
+        }
+
+        <MudText Typo="Typo.caption" Class="mud-text-secondary">Found @RelativeTime.FormatSince(Prospect.DiscoveredAt, Now)</MudText>
+    </div>
+
+    <div class="prospect__actions">
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Small" StartIcon="@Icons.Material.Rounded.Check"
+                   Disabled="Busy" OnClick="OnAccept">Accept</MudButton>
+        <MudTooltip Text="Never show this person again">
+            <MudButton Variant="Variant.Outlined" Color="Color.Error" Size="Size.Small" StartIcon="@Icons.Material.Rounded.Close"
+                       Disabled="Busy" OnClick="OnReject">Reject</MudButton>
+        </MudTooltip>
+        <MudTooltip Text="@($"Hide for {SnoozeDays} days")">
+            <MudButton Variant="Variant.Text" Size="Size.Small" StartIcon="@Icons.Material.Rounded.Snooze" Class="prospect__snooze"
+                       Disabled="Busy" OnClick="OnSnooze">Snooze</MudButton>
+        </MudTooltip>
+    </div>
+</article>
+
+@code {
+    [Parameter, EditorRequired]
+    public ProspectSummary Prospect { get; set; } = null!;
+
+    [Parameter, EditorRequired]
+    public DateTimeOffset Now { get; set; }
+
+    [Parameter, EditorRequired]
+    public int SnoozeDays { get; set; }
+
+    /// <summary>
+    /// Disables the buttons while any decision is being saved.
+    /// </summary>
+    [Parameter]
+    public bool Busy { get; set; }
+
+    /// <summary>
+    /// True for the card whose decision is being saved.
+    /// </summary>
+    [Parameter]
+    public bool Pending { get; set; }
+
+    [Parameter]
+    public EventCallback OnAccept { get; set; }
+
+    [Parameter]
+    public EventCallback OnReject { get; set; }
+
+    [Parameter]
+    public EventCallback OnSnooze { get; set; }
+
+    private string Headline =>
+        string.Join(" · ", new[] { Prospect.Title, Prospect.Company, Prospect.Location }.Where(part => !string.IsNullOrWhiteSpace(part)));
+}
