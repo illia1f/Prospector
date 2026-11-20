@@ -1,0 +1,4 @@
+.role {
+    display: flex;
+    flex-direction: column;
+}

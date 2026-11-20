@@ -56,6 +56,23 @@ code {
     font-weight: 600;
 }
 
+/* Hidden on screen, still read by screen readers (e.g. the header of a table's action column). */
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+/* The number after a filter chip's label ("Active 4"). */
+.chip-count {
+    margin-left: 6px;
+    color: var(--mud-palette-text-secondary);
+    font-variant-numeric: tabular-nums;
+}
+
 /* Buttons: flat, the theme colour carries the emphasis. */
 .mud-button-filled,
 .mud-button-filled:hover,

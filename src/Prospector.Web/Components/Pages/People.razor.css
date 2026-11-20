@@ -1,0 +1,17 @@
+.filters {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+}
+
+.person {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.person__text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}

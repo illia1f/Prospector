@@ -1,0 +1,95 @@
+@page "/applications"
+@using Prospector.Domain.JobApplications
+
+<PageTitle>Applications · Prospector</PageTitle>
+
+<PageHeader Title="Applications" Subtitle="@Subtitle">
+    <Actions>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Rounded.Add"
+                   OnClick="OpenTrackDialogAsync">Track a job</MudButton>
+    </Actions>
+    <ChildContent>
+        @if (_applications is { Count: > 0 })
+        {
+            <MudChipSet T="string" SelectedValue="_view" SelectedValueChanged="OnViewChanged"
+                        SelectionMode="SelectionMode.SingleSelection" CheckMark="false">
+                @foreach (var view in Views)
+                {
+                    <MudChip T="string" Value="view" Variant="Variant.Outlined" SelectedColor="Color.Primary">
+                        @view <span class="chip-count">@CountIn(view)</span>
+                    </MudChip>
+                }
+            </MudChipSet>
+        }
+    </ChildContent>
+</PageHeader>
+
+@if (_applications is null)
+{
+    <MudProgressLinear Indeterminate="true" Color="Color.Primary" />
+}
+else if (_applications.Count == 0)
+{
+    <EmptyState Icon="@Icons.Material.Rounded.WorkOutline" Title="No applications yet">
+        Track a job you're interested in, then move it through the pipeline as things happen.
+    </EmptyState>
+}
+else
+{
+    <MudTable Items="Visible" Hover="true" Outlined="true" Elevation="0" Breakpoint="Breakpoint.Sm"
+              RowsPerPage="Paging.PageSize" @bind-CurrentPage="_page">
+        <HeaderContent>
+            <MudTh>Role</MudTh>
+            <MudTh>Status</MudTh>
+            <MudTh>Applied</MudTh>
+            <MudTh>Last activity</MudTh>
+            <MudTh><span class="visually-hidden">Actions</span></MudTh>
+        </HeaderContent>
+        <RowTemplate>
+            <MudTd DataLabel="Role">
+                <div class="role">
+                    @if (context.Url is not null)
+                    {
+                        <MudLink Href="@context.Url" Target="_blank" rel="noopener noreferrer" Typo="Typo.subtitle2"
+                                 Underline="Underline.Hover">@context.Title</MudLink>
+                    }
+                    else
+                    {
+                        <MudText Typo="Typo.subtitle2">@context.Title</MudText>
+                    }
+                    <MudText Typo="Typo.caption" Class="mud-text-secondary">@context.Company</MudText>
+                </div>
+            </MudTd>
+            <MudTd DataLabel="Status"><ApplicationStatusChip Status="context.Status" /></MudTd>
+            <MudTd DataLabel="Applied">@(context.AppliedAt is { } applied ? RelativeTime.FormatDate(applied) : "—")</MudTd>
+            <MudTd DataLabel="Last activity">
+                <span title="@RelativeTime.FormatDate(context.LastChangedAt)">@RelativeTime.FormatSince(context.LastChangedAt, _now)</span>
+            </MudTd>
+            <MudTd Style="text-align: right; white-space: nowrap;">
+                @{ var next = JobApplicationStatusTransitions.GetNextStatuses(context.Status); }
+                @if (next.Count > 0)
+                {
+                    <MudMenu Label="Move to" Variant="Variant.Outlined" Size="Size.Small" Disabled="_busy"
+                             EndIcon="@Icons.Material.Rounded.ExpandMore"
+                             AnchorOrigin="Origin.BottomRight" TransformOrigin="Origin.TopRight">
+                        @foreach (var status in next)
+                        {
+                            <MudMenuItem Icon="@ApplicationStatusStyle.GetIcon(status)" IconColor="@ApplicationStatusStyle.GetColor(status)"
+                                         OnClick="() => ChangeStatusAsync(context, status)">@status</MudMenuItem>
+                        }
+                    </MudMenu>
+                }
+                else
+                {
+                    <MudText Typo="Typo.caption" Class="mud-text-secondary">Closed</MudText>
+                }
+            </MudTd>
+        </RowTemplate>
+        <NoRecordsContent>
+            <MudText Typo="Typo.body2" Class="mud-text-secondary pa-4">Nothing in @_view.ToLowerInvariant() right now.</MudText>
+        </NoRecordsContent>
+        <PagerContent>
+            <MudTablePager PageSizeOptions="Paging.PageSizeOptions" />
+        </PagerContent>
+    </MudTable>
+}

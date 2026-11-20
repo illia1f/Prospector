@@ -1,0 +1,24 @@
+<MudDialog>
+    <TitleContent>
+        <MudText Typo="Typo.h6">Track a job</MudText>
+        <MudText Typo="Typo.body2" Class="mud-text-secondary">It starts as Saved; move it along as things happen.</MudText>
+    </TitleContent>
+    <DialogContent>
+        <MudForm @ref="_form">
+            <MudStack Spacing="3" Class="pt-2">
+                @* No AutoFocus: the dialog's focus trap takes focus straight back, and that blur flags the empty field. *@
+                <MudTextField @bind-Value="_company" Label="Company" Variant="Variant.Outlined"
+                              Required="true" RequiredError="Enter the company." />
+                <MudTextField @bind-Value="_title" Label="Job title" Variant="Variant.Outlined"
+                              Required="true" RequiredError="Enter the job title." />
+                <MudTextField @bind-Value="_url" Label="Posting link" Variant="Variant.Outlined" InputType="InputType.Url"
+                              Placeholder="https://" />
+                <MudTextField @bind-Value="_location" Label="Location" Variant="Variant.Outlined" Placeholder="e.g. London, remote" />
+            </MudStack>
+        </MudForm>
+    </DialogContent>
+    <DialogActions>
+        <MudButton Variant="Variant.Text" OnClick="Cancel">Cancel</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="_busy" OnClick="SaveAsync">Track job</MudButton>
+    </DialogActions>
+</MudDialog>

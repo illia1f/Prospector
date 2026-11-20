@@ -1,0 +1,9 @@
+@using Prospector.Domain.JobApplications
+
+<MudChip T="string" Size="Size.Small" Variant="Variant.Text" Class="ma-0"
+         Color="@ApplicationStatusStyle.GetColor(Status)" Icon="@ApplicationStatusStyle.GetIcon(Status)">@Status</MudChip>
+
+@code {
+    [Parameter, EditorRequired]
+    public JobApplicationStatus Status { get; set; }
+}

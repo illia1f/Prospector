@@ -1,0 +1,80 @@
+@page "/people"
+
+<PageTitle>People · Prospector</PageTitle>
+
+<PageHeader Title="People" Subtitle="@Subtitle">
+    <div class="filters">
+        <MudTextField T="string" Value="_name" ValueChanged="OnNameChangedAsync" DebounceInterval="300"
+                      Placeholder="Search by name" Variant="Variant.Outlined" Margin="Margin.Dense" Clearable="true"
+                      Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Rounded.Search" />
+        <MudTextField T="string" Value="_company" ValueChanged="OnCompanyChangedAsync" DebounceInterval="300"
+                      Placeholder="Company" Variant="Variant.Outlined" Margin="Margin.Dense" Clearable="true"
+                      Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Rounded.Business" />
+    </div>
+</PageHeader>
+
+@if (_people is null)
+{
+    <MudProgressLinear Indeterminate="true" Color="Color.Primary" />
+}
+else if (_people.Count == 0 && !IsFiltered)
+{
+    <EmptyState Icon="@Icons.Material.Rounded.People" Title="Your network is empty">
+        People you accept on the Triage page appear here.
+    </EmptyState>
+}
+else if (_people.Count == 0)
+{
+    <EmptyState Icon="@Icons.Material.Rounded.SearchOff" Title="No matches">
+        Try part of a name, or another company.
+    </EmptyState>
+}
+else
+{
+    <MudTable Items="_people" Hover="true" Outlined="true" Elevation="0" Breakpoint="Breakpoint.Sm"
+              RowsPerPage="Paging.PageSize" @bind-CurrentPage="_page">
+        <HeaderContent>
+            <MudTh>Person</MudTh>
+            <MudTh>Company</MudTh>
+            <MudTh>Location</MudTh>
+            <MudTh>Profiles</MudTh>
+        </HeaderContent>
+        <RowTemplate>
+            <MudTd DataLabel="Person">
+                <div class="person">
+                    <MudAvatar Size="Size.Small" Color="Color.Primary" Variant="Variant.Outlined">@GetInitials(context.Name)</MudAvatar>
+                    <div class="person__text">
+                        <MudText Typo="Typo.subtitle2">@context.Name</MudText>
+                        @if (context.Title is not null)
+                        {
+                            <MudText Typo="Typo.caption" Class="mud-text-secondary">@context.Title</MudText>
+                        }
+                    </div>
+                </div>
+            </MudTd>
+            <MudTd DataLabel="Company">@context.Company</MudTd>
+            <MudTd DataLabel="Location">@context.Location</MudTd>
+            <MudTd DataLabel="Profiles">
+                @foreach (var profile in context.Profiles)
+                {
+                    @if (profile.Url is null)
+                    {
+                        <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined">@profile.Key</MudChip>
+                    }
+                    else
+                    {
+                        var platformName = PlatformStyle.FindName(profile.Platform);
+                        <MudTooltip Text="@(platformName is null ? profile.Key : $"{platformName} profile")">
+                            <MudIconButton Href="@profile.Url" Target="_blank" rel="noopener noreferrer" Size="Size.Small"
+                                           Icon="@PlatformStyle.GetIcon(profile.Platform)"
+                                           aria-label="@(platformName is null ? $"Profile of {context.Name}" : $"{context.Name} on {platformName}")" />
+                        </MudTooltip>
+                    }
+                }
+            </MudTd>
+        </RowTemplate>
+        <PagerContent>
+            <MudTablePager PageSizeOptions="Paging.PageSizeOptions" />
+        </PagerContent>
+    </MudTable>
+}
