@@ -1,0 +1,16 @@
+﻿@page "/Error"
+
+<PageTitle>Error · Prospector</PageTitle>
+
+<PageHeader Title="Something went wrong" Subtitle="An error occurred while processing your request." />
+
+<MudAlert Severity="Severity.Error" Variant="Variant.Outlined">
+    @if (ShowRequestId)
+    {
+        <div>Request ID: <code>@RequestId</code></div>
+    }
+    <div>
+        For details, run the viewer in the Development environment (<code>ASPNETCORE_ENVIRONMENT=Development</code>).
+        Don't do that for a viewer others can reach: it shows exception details.
+    </div>
+</MudAlert>

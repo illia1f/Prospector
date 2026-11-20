@@ -1,0 +1,75 @@
+/*
+ * Global styles, kept small. Colour, type and radius come from the theme (src/Prospector.Web/Theme/AppTheme.cs)
+ * through the CSS variables MudBlazor generates from it: write var(--mud-palette-*) and
+ * var(--mud-default-borderradius), never colour literals. Styles for one component go in its .razor.css.
+ * Rules: docs/guide/ui.md.
+ */
+
+html,
+body {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+h1:focus {
+    outline: none;
+}
+
+code {
+    padding: 0.1em 0.35em;
+    border-radius: 4px;
+    font-size: 0.85em;
+    background-color: var(--mud-palette-background-gray);
+}
+
+/* App bar and drawer: flat surfaces divided by hairlines instead of shadows. */
+.app-bar {
+    border-bottom: 1px solid var(--mud-palette-lines-default);
+}
+
+.app-drawer {
+    border-right: 1px solid var(--mud-palette-lines-default);
+}
+
+/* Navigation: rounded items; the current page gets a tinted pill. */
+.mud-nav-link {
+    width: calc(100% - 24px);
+    margin: 2px 12px;
+    padding: 8px 12px;
+    border-radius: var(--mud-default-borderradius);
+}
+
+    .mud-nav-link.active:not(.mud-nav-link-disabled) {
+        color: var(--mud-palette-primary);
+        background-color: rgba(var(--mud-palette-primary-rgb), 0.1);
+        font-weight: 600;
+    }
+
+        .mud-nav-link.active:not(.mud-nav-link-disabled) .mud-nav-link-icon {
+            color: var(--mud-palette-primary);
+        }
+
+/* Tables: a quiet header row (selector outranks MudBlazor's own header rule). */
+.mud-table .mud-table-head .mud-table-row .mud-table-cell {
+    color: var(--mud-palette-text-secondary);
+    background-color: var(--mud-palette-background-gray);
+    font-weight: 600;
+}
+
+/* Buttons: flat, the theme colour carries the emphasis. */
+.mud-button-filled,
+.mud-button-filled:hover,
+.mud-button-filled:focus-visible {
+    box-shadow: none;
+}
+
+.blazor-error-boundary {
+    padding: 1rem;
+    border-radius: var(--mud-default-borderradius);
+    color: var(--mud-palette-error-text);
+    background-color: var(--mud-palette-error);
+}
+
+    .blazor-error-boundary::after {
+        content: "An error has occurred.";
+    }

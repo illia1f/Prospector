@@ -1,0 +1,22 @@
+<div class="empty-state">
+    <span class="empty-state__icon"><MudIcon Icon="@Icon" /></span>
+    <MudText Typo="Typo.subtitle1" HtmlTag="p">@Title</MudText>
+    @if (ChildContent is not null)
+    {
+        <MudText Typo="Typo.body2" Class="mud-text-secondary empty-state__text">@ChildContent</MudText>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public string Icon { get; set; } = string.Empty;
+
+    [Parameter, EditorRequired]
+    public string Title { get; set; } = string.Empty;
+
+    /// <summary>
+    /// One or two sentences on what to do next.
+    /// </summary>
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+}

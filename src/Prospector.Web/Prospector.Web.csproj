@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <!-- Blazor Server viewer. Composition root + UI only. -->
+
+  <PropertyGroup>
+    <BlazorDisableThrowNavigationException>true</BlazorDisableThrowNavigationException>
+    <!-- Restores the package that ships _framework/blazor.web.js. The SDK only infers this from .razor files, which
+         don't exist yet in the Dockerfile's restore layer (it copies *.csproj only); without it the viewer has no
+         interactivity in Docker. -->
+    <RequiresAspNetWebAssets>true</RequiresAspNetWebAssets>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Prospector.Application\Prospector.Application.csproj" />
+    <ProjectReference Include="..\Prospector.Infrastructure\Prospector.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MudBlazor" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,43 @@
+﻿@inherits LayoutComponentBase
+
+<MudThemeProvider @ref="_themeProvider" Theme="AppTheme.Value" @bind-IsDarkMode="_isDarkMode" />
+<MudPopoverProvider />
+<MudDialogProvider />
+<MudSnackbarProvider />
+
+<MudLayout>
+    <MudAppBar Elevation="0" Class="app-bar">
+        <MudIconButton Icon="@Icons.Material.Rounded.Menu" Color="Color.Inherit" Edge="Edge.Start" Class="mr-2"
+                       aria-label="Toggle navigation" OnClick="ToggleDrawer" />
+        <a href="" class="brand">
+            <span class="brand__mark"><MudIcon Icon="@Icons.Material.Rounded.TravelExplore" Size="Size.Small" /></span>
+            <span class="brand__name">Prospector</span>
+        </a>
+        <MudSpacer />
+        <MudTooltip Text="@(_isDarkMode ? "Light mode" : "Dark mode")">
+            <MudIconButton Icon="@(_isDarkMode ? Icons.Material.Rounded.LightMode : Icons.Material.Rounded.DarkMode)"
+                           Color="Color.Inherit" aria-label="Toggle dark mode" OnClick="ToggleDarkModeAsync" />
+        </MudTooltip>
+    </MudAppBar>
+
+    <MudDrawer @bind-Open="_drawerOpen" ClipMode="DrawerClipMode.Always" Variant="DrawerVariant.Responsive" Elevation="0"
+               Class="app-drawer">
+        <MudNavMenu Class="pt-4">
+            <MudNavLink Href="" Match="NavLinkMatch.All" Icon="@Icons.Material.Rounded.Inbox">Triage</MudNavLink>
+            <MudNavLink Href="people" Icon="@Icons.Material.Rounded.People">People</MudNavLink>
+            <MudNavLink Href="applications" Icon="@Icons.Material.Rounded.WorkOutline">Applications</MudNavLink>
+        </MudNavMenu>
+    </MudDrawer>
+
+    <MudMainContent>
+        <MudContainer MaxWidth="MaxWidth.Large" Class="py-8">
+            @Body
+        </MudContainer>
+    </MudMainContent>
+</MudLayout>
+
+<div id="blazor-error-ui" data-nosnippet>
+    An unhandled error has occurred.
+    <a href="." class="reload">Reload</a>
+    <span class="dismiss">🗙</span>
+</div>
