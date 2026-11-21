@@ -1,0 +1,34 @@
+# Docker mode (docs/guide/setup.md). Started by scripts/setup/; stop with scripts/teardown/
+# (plain `docker compose down` skips the MCP containers agents start with `docker compose run`).
+# A fixed project name keeps the volume name stable whatever folder the repository is cloned into.
+name: prospector
+
+services:
+  # The viewer. Long-running; localhost only, because it has no login.
+  web:
+    build: .
+    image: prospector:local
+    ports:
+      - "127.0.0.1:5181:8080"
+    volumes:
+      - prospector-data:/data
+    restart: unless-stopped
+
+  # The MCP server. Never started by `up`: each agent session runs its own with `docker compose run --rm -T mcp`
+  # and talks to it over stdin/stdout. Same volume, same Linux kernel as the viewer, so SQLite's WAL locking works.
+  mcp:
+    image: prospector:local
+    profiles: [agent]
+    command: ["dotnet", "/app/mcp/Prospector.Mcp.dll"]
+    stdin_open: true
+    volumes:
+      - prospector-data:/data
+
+  # The agent-config generator. Reads .agents/permissions.json on stdin, prints a config file on stdout.
+  setup:
+    image: prospector:local
+    profiles: [tools]
+    entrypoint: ["dotnet", "/app/setup/Prospector.AgentSetup.dll"]
+
+volumes:
+  prospector-data:

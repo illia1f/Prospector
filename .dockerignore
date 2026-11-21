@@ -1,0 +1,24 @@
+# The Dockerfile copies only build inputs, but anything listed here can't reach the build context at all.
+
+# Personal data and secrets: must never end up in an image layer.
+data/
+imports/
+*.db
+*.db-*
+.env
+.env.*
+
+# Build output, tests and tooling state.
+**/bin/
+**/obj/
+publish/
+artifacts/
+tests/
+.git/
+.vs/
+.idea/
+.vscode/
+.claude/
+.codex/
+docs/
+*.binlog
