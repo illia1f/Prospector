@@ -48,6 +48,23 @@ public sealed class ConcurrencyTests
     }
 
     [Fact]
+    public async Task Given_OutreachChangedInAnotherSession_When_SaveChangesAsync_Then_SecondGetsConflict()
+    {
+        await using var database = await SqliteDatabase.CreateAsync();
+        var id = await SavePersonAsync(database);
+        await using var tabA = database.CreateContext();
+        await using var tabB = database.CreateContext();
+        var inTabA = await new PersonRepository(tabA).FindAsync(id, CancellationToken.None);
+        var inTabB = await new PersonRepository(tabB).FindAsync(id, CancellationToken.None);
+        inTabA!.ChangeOutreach(OutreachStatus.RequestSent, Now);
+        await new UnitOfWork(tabA).SaveChangesAsync(CancellationToken.None);
+
+        inTabB!.ChangeOutreach(OutreachStatus.Messaged, Now);
+
+        await Should.ThrowAsync<ConflictException>(() => new UnitOfWork(tabB).SaveChangesAsync(CancellationToken.None));
+    }
+
+    [Fact]
     public async Task Given_ProspectChangedTwiceInOneSession_When_SaveChangesAsync_Then_BothSavesSucceed()
     {
         await using var database = await SqliteDatabase.CreateAsync();
@@ -90,6 +107,15 @@ public sealed class ConcurrencyTests
         context.JobApplications.Add(application);
         await context.SaveChangesAsync();
         return application.Id;
+    }
+
+    private static async Task<int> SavePersonAsync(SqliteDatabase database)
+    {
+        await using var context = database.CreateContext();
+        var person = Person.Create("Jane", title: null, company: null, location: null, Now);
+        context.People.Add(person);
+        await context.SaveChangesAsync();
+        return person.Id;
     }
 
     #endregion

@@ -1,0 +1,9 @@
+@using Prospector.Domain.People
+
+<MudChip T="string" Size="Size.Small" Variant="Variant.Text" Class="ma-0"
+         Color="@OutreachStatusStyle.GetColor(Status)" Icon="@OutreachStatusStyle.GetIcon(Status)">@OutreachStatusStyle.GetLabel(Status)</MudChip>
+
+@code {
+    [Parameter, EditorRequired]
+    public OutreachStatus Status { get; set; }
+}

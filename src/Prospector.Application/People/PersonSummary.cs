@@ -1,3 +1,5 @@
+using Prospector.Domain.People;
+
 namespace Prospector.Application.People;
 
 public sealed record PersonSummary(
@@ -6,4 +8,6 @@ public sealed record PersonSummary(
     string? Title,
     string? Company,
     string? Location,
-    IReadOnlyList<ProfileSummary> Profiles);
+    IReadOnlyList<ProfileSummary> Profiles,
+    OutreachStatus Outreach,
+    DateTimeOffset OutreachChangedAt);

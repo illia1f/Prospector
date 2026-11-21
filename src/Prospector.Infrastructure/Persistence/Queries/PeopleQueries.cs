@@ -8,7 +8,11 @@ internal sealed class PeopleQueries(ProspectorDbContext db) : IPeopleQueries
 {
     public async Task<IReadOnlyList<PersonSummary>> FindAsync(string? name, string? company, int limit, CancellationToken cancellationToken)
     {
-        var people = db.People.AsNoTracking().Include(p => p.Company).Include(p => p.Profiles).AsSplitQuery();
+        var people = db.People.AsNoTracking()
+            .Include(p => p.Company)
+            .Include(p => p.Profiles)
+            .Include(p => p.OutreachHistory)
+            .AsSplitQuery();
 
         // SQLite's LIKE is case-insensitive for ASCII.
         if (!string.IsNullOrWhiteSpace(name))
@@ -31,5 +35,7 @@ internal sealed class PeopleQueries(ProspectorDbContext db) : IPeopleQueries
         p.Title,
         p.Company?.Name,
         p.Location,
-        p.Profiles.Select(profile => new ProfileSummary(profile.Key.Value, profile.Key.Platform.Value, profile.Url)).ToList());
+        p.Profiles.Select(profile => new ProfileSummary(profile.Key.Value, profile.Key.Platform.Value, profile.Url)).ToList(),
+        p.Outreach,
+        p.OutreachChangedAt);
 }

@@ -33,6 +33,7 @@ public static class DependencyInjection
         services.AddScoped<SnoozeProspect>();
 
         services.AddScoped<FindPeople>();
+        services.AddScoped<ChangeOutreachStatus>();
 
         services.AddScoped<ListJobApplications>();
         services.AddScoped<TrackJob>();

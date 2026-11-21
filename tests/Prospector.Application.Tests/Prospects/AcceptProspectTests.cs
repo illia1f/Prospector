@@ -119,6 +119,9 @@ public sealed class AcceptProspectTests
     {
         public List<Person> Added { get; } = [];
 
+        public Task<Person?> FindAsync(int id, CancellationToken cancellationToken) =>
+            Task.FromResult(Added.SingleOrDefault(p => p.Id == id));
+
         public void Add(Person person) => Added.Add(person);
     }
 

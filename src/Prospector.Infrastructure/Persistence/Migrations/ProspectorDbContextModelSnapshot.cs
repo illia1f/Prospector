@@ -14,7 +14,7 @@ partial class ProspectorDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261121133132_InitialCreate";
+    public override string LastMigrationId => "20261121174809_AddOutreach";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -131,6 +131,30 @@ partial class ProspectorDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("Jobs");
             });
 
+        modelBuilder.Entity("Prospector.Domain.People.OutreachChange", b =>
+            {
+                b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("ChangedAt")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.Property<int>("PersonId")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("Status")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.HasKey("Id");
+
+                b.HasIndex("PersonId");
+
+                b.ToTable("OutreachChanges");
+            });
+
         modelBuilder.Entity("Prospector.Domain.People.Person", b =>
             {
                 b.Property<int>("Id")
@@ -151,14 +175,24 @@ partial class ProspectorDbContextModelSnapshot : ModelSnapshot
                     .IsRequired()
                     .HasColumnType("TEXT");
 
+                b.Property<string>("Outreach")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
                 b.Property<string>("Title")
                     .HasColumnType("TEXT");
+
+                b.Property<int>("Version")
+                    .IsConcurrencyToken()
+                    .HasColumnType("INTEGER");
 
                 b.HasKey("Id");
 
                 b.HasIndex("CompanyId");
 
                 b.HasIndex("Name");
+
+                b.HasIndex("Outreach");
 
                 b.ToTable("People");
             });
@@ -396,6 +430,15 @@ partial class ProspectorDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Company");
             });
 
+        modelBuilder.Entity("Prospector.Domain.People.OutreachChange", b =>
+            {
+                b.HasOne("Prospector.Domain.People.Person", null)
+                    .WithMany("OutreachHistory")
+                    .HasForeignKey("PersonId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
         modelBuilder.Entity("Prospector.Domain.People.Person", b =>
             {
                 b.HasOne("Prospector.Domain.Companies.Company", "Company")
@@ -455,6 +498,8 @@ partial class ProspectorDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("Prospector.Domain.People.Person", b =>
             {
+                b.Navigation("OutreachHistory");
+
                 b.Navigation("Profiles");
             });
 

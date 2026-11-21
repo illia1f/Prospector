@@ -3,11 +3,12 @@ using Prospector.Domain.Companies;
 namespace Prospector.Domain.People;
 
 /// <summary>
-/// Someone in my network: an accepted contact with one or more platform profiles.
+/// Someone in my network: an accepted contact with one or more platform profiles, and how far I got in reaching out.
 /// </summary>
 public sealed class Person
 {
     private readonly List<Profile> _profiles = [];
+    private readonly List<OutreachChange> _outreachHistory = [];
 
     private Person()
     {
@@ -29,6 +30,18 @@ public sealed class Person
 
     public IReadOnlyCollection<Profile> Profiles => _profiles;
 
+    public OutreachStatus Outreach { get; private set; }
+
+    /// <summary>
+    /// Every outreach status this person had, oldest first. People added before outreach existed have none.
+    /// </summary>
+    public IReadOnlyCollection<OutreachChange> OutreachHistory => _outreachHistory;
+
+    /// <summary>
+    /// When <see cref="Outreach"/> last changed; the date I was added when it never did.
+    /// </summary>
+    public DateTimeOffset OutreachChangedAt => _outreachHistory.Count > 0 ? _outreachHistory.Max(c => c.ChangedAt) : CreatedAt;
+
     public static Person Create(string name, string? title, Company? company, string? location, DateTimeOffset createdAt)
     {
         if (string.IsNullOrWhiteSpace(name))
@@ -36,14 +49,32 @@ public sealed class Person
             throw new DomainException("A person needs a name.");
         }
 
-        return new Person
+        var person = new Person
         {
             Name = name.Trim(),
             Title = title?.Trim(),
             Company = company,
             Location = location?.Trim(),
             CreatedAt = createdAt,
+            Outreach = OutreachStatus.NotContacted,
         };
+        person._outreachHistory.Add(OutreachChange.Create(OutreachStatus.NotContacted, createdAt));
+        return person;
+    }
+
+    /// <summary>
+    /// Records a step in reaching out. Any step may follow any other, so a misclick can be undone and a step skipped
+    /// (a message sent without connecting first).
+    /// </summary>
+    public void ChangeOutreach(OutreachStatus status, DateTimeOffset changedAt)
+    {
+        if (status == Outreach)
+        {
+            throw new DomainException($"{Name} is already {status}.");
+        }
+
+        Outreach = status;
+        _outreachHistory.Add(OutreachChange.Create(status, changedAt));
     }
 
     public void AddProfile(ProfileKey key, string? url, DateTimeOffset addedAt)

@@ -4,7 +4,8 @@ Draft. Features I want to add, in the order I expect to build them. Nothing here
 Items under "Now" are decided; everything under "Later" is a candidate and may change or be dropped.
 
 What exists today: agents find **people** on Clay, save them as prospects and score them; I triage prospects in the
-web viewer; jobs and applications are entered by hand in the web viewer. A new place to search people is added as a
+web viewer and mark how far I got in reaching out to each accepted person (request sent, connected, messaged,
+replied); jobs and applications are entered by hand in the web viewer. A new place to search people is added as a
 platform pack, without touching the core ([Platforms](platforms.md)); Clay is the only pack so far.
 
 ## Now: job search
@@ -48,7 +49,7 @@ Open questions:
 
 ### Outreach and follow-up
 
-- Record that I contacted someone, on which channel, and whether they replied.
+- Record on which channel I contacted someone (the outreach status and its dated history already exist).
 - Follow-up reminders for unanswered messages and for applications that went quiet.
 - Message drafts for a person and a job, which I send myself. Agents never send.
 

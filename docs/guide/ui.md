@@ -8,6 +8,7 @@ The viewer (`src/Prospector.Web`) uses MudBlazor and one theme. Follow these rul
 |---|---|
 | Colours (light and dark), fonts, corner radius | `Theme/AppTheme.cs`: the only place colours are defined |
 | Colour and icon of each application status | `Theme/ApplicationStatusStyle.cs` |
+| Label, colour and icon of each outreach status | `Theme/OutreachStatusStyle.cs` |
 | Page title, subtitle, main action and filters (sticks under the app bar) | `Components/Shared/PageHeader.razor` |
 | Page size of every paged list | `Components/Shared/Paging.cs` |
 | "Nothing here yet" panels | `Components/Shared/EmptyState.razor` |

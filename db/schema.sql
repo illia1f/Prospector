@@ -147,3 +147,25 @@ VALUES ('20261121133132_InitialCreate', '11.0.0');
 
 COMMIT;
 
+BEGIN TRANSACTION;
+ALTER TABLE "People" ADD "Outreach" TEXT NOT NULL DEFAULT 'NotContacted';
+
+ALTER TABLE "People" ADD "Version" INTEGER NOT NULL DEFAULT 0;
+
+CREATE TABLE "OutreachChanges" (
+    "Id" INTEGER NOT NULL CONSTRAINT "PK_OutreachChanges" PRIMARY KEY AUTOINCREMENT,
+    "PersonId" INTEGER NOT NULL,
+    "Status" TEXT NOT NULL,
+    "ChangedAt" TEXT NOT NULL,
+    CONSTRAINT "FK_OutreachChanges_People_PersonId" FOREIGN KEY ("PersonId") REFERENCES "People" ("Id") ON DELETE CASCADE
+);
+
+CREATE INDEX "IX_People_Outreach" ON "People" ("Outreach");
+
+CREATE INDEX "IX_OutreachChanges_PersonId" ON "OutreachChanges" ("PersonId");
+
+INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
+VALUES ('20261121174809_AddOutreach', '11.0.0');
+
+COMMIT;
+

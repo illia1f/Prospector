@@ -1,4 +1,5 @@
 @page "/people"
+@using Prospector.Domain.People
 
 <PageTitle>People · Prospector</PageTitle>
 
@@ -11,6 +12,19 @@
                       Placeholder="Company" Variant="Variant.Outlined" Margin="Margin.Dense" Clearable="true"
                       Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Rounded.Business" />
     </div>
+    @if (_people is { Count: > 0 })
+    {
+        <MudChipSet T="OutreachStatus?" SelectedValue="_outreach" SelectedValueChanged="OnOutreachChanged"
+                    SelectionMode="SelectionMode.ToggleSelection" CheckMark="false" Class="mt-3">
+            @foreach (var status in Enum.GetValues<OutreachStatus>())
+            {
+                <MudChip T="OutreachStatus?" Value="status" Variant="Variant.Outlined" Size="Size.Small"
+                         SelectedColor="@OutreachStatusStyle.GetColor(status)" Icon="@OutreachStatusStyle.GetIcon(status)">
+                    @OutreachStatusStyle.GetLabel(status) <span class="chip-count">@CountIn(status)</span>
+                </MudChip>
+            }
+        </MudChipSet>
+    }
 </PageHeader>
 
 @if (_people is null)
@@ -31,13 +45,15 @@ else if (_people.Count == 0)
 }
 else
 {
-    <MudTable Items="_people" Hover="true" Outlined="true" Elevation="0" Breakpoint="Breakpoint.Sm"
+    <MudTable Items="Visible" Hover="true" Outlined="true" Elevation="0" Breakpoint="Breakpoint.Sm"
               RowsPerPage="Paging.PageSize" @bind-CurrentPage="_page">
         <HeaderContent>
             <MudTh>Person</MudTh>
             <MudTh>Company</MudTh>
             <MudTh>Location</MudTh>
             <MudTh>Profiles</MudTh>
+            <MudTh>Outreach</MudTh>
+            <MudTh><span class="visually-hidden">Actions</span></MudTh>
         </HeaderContent>
         <RowTemplate>
             <MudTd DataLabel="Person">
@@ -72,7 +88,31 @@ else
                     }
                 }
             </MudTd>
+            <MudTd DataLabel="Outreach">
+                <div class="outreach">
+                    <OutreachStatusChip Status="context.Outreach" />
+                    <span class="mud-text-secondary outreach__since" title="@RelativeTime.FormatDate(context.OutreachChangedAt)">
+                        @RelativeTime.FormatSince(context.OutreachChangedAt, _now)
+                    </span>
+                </div>
+            </MudTd>
+            <MudTd Style="text-align: right; white-space: nowrap;">
+                <MudMenu Label="Update" Variant="Variant.Outlined" Size="Size.Small" Disabled="_busy"
+                         EndIcon="@Icons.Material.Rounded.ExpandMore"
+                         AnchorOrigin="Origin.BottomRight" TransformOrigin="Origin.TopRight">
+                    @foreach (var status in Enum.GetValues<OutreachStatus>().Where(s => s != context.Outreach))
+                    {
+                        <MudMenuItem Icon="@OutreachStatusStyle.GetIcon(status)" IconColor="@OutreachStatusStyle.GetColor(status)"
+                                     OnClick="() => ChangeOutreachAsync(context, status)">@OutreachStatusStyle.GetLabel(status)</MudMenuItem>
+                    }
+                </MudMenu>
+            </MudTd>
         </RowTemplate>
+        <NoRecordsContent>
+            <MudText Typo="Typo.body2" Class="mud-text-secondary pa-4">
+                Nobody here is @(_outreach is { } status ? OutreachStatusStyle.GetLabel(status).ToLowerInvariant() : "listed").
+            </MudText>
+        </NoRecordsContent>
         <PagerContent>
             <MudTablePager PageSizeOptions="Paging.PageSizeOptions" />
         </PagerContent>
