@@ -66,18 +66,10 @@ public sealed class Search
 
     public bool CanRun(DateTimeOffset now) => Status == SearchStatus.Active || RecheckAfter <= now;
 
-    /// <param name="fetch">
-    /// The page and its cursors.
-    /// </param>
-    /// <param name="returnedKeys">
-    /// Every profile the page returned, new or already known.
-    /// </param>
-    /// <param name="newCount">
-    /// How many of them were new to the whole database.
-    /// </param>
-    /// <param name="fetchedAt">
-    /// When the page was fetched.
-    /// </param>
+    /// <summary>
+    /// <paramref name="returnedKeys"/> is every profile the page returned, new or already known;
+    /// <paramref name="newCount"/> is how many of them were new to the whole database.
+    /// </summary>
     public void RecordPage(PageFetch fetch, IReadOnlyCollection<ProfileKey> returnedKeys, int newCount, DateTimeOffset fetchedAt)
     {
         if (!CanRun(fetchedAt))
