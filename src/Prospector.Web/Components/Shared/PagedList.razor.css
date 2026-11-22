@@ -1,0 +1,87 @@
+/*
+ * On a list page (wwwroot/app.css) this fills the room under the page header: the items take what the pager leaves
+ * and scroll, so the pager never leaves the window.
+ */
+.paged-list {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+    /* Up to the page header's line, so scrolled items disappear under that line, not in mid-air below it. */
+    margin-top: calc(-1 * var(--page-header-gap));
+}
+
+/*
+ * A list of cards scrolls here. The scrollbar gets its own strip to the right of the items, in the page's side
+ * padding: the items stay as wide as the page header and the pager, whether the list is long enough to scroll or
+ * not. The strip is 16px: a 6px gap and the 10px of a thin scrollbar (MudBlazor makes every scrollbar thin).
+ */
+.paged-list__items {
+    flex: 1 1 auto;
+    min-height: 0;
+    margin-right: -16px;
+    padding: var(--page-header-gap) 6px 16px 0;
+    overflow: auto;
+    scrollbar-gutter: stable;
+}
+
+    /*
+     * A table scrolls inside itself instead: it is never taller than the room it gets, its frame and header row stay
+     * where they are, and the rows scroll under the header in the table's own scroll container.
+     */
+    .paged-list__items ::deep .mud-table {
+        display: flex;
+        flex-direction: column;
+        max-height: 100%;
+    }
+
+    .paged-list__items ::deep .mud-table-container {
+        flex: 1 1 auto;
+        min-height: 0;
+        /* The scrolling rows keep the frame's rounded corners. */
+        border-radius: inherit;
+    }
+
+    .paged-list__items ::deep .mud-table-head .mud-table-cell {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        padding-top: 12px;
+        padding-bottom: 12px;
+    }
+
+    /* Rows a little denser than MudBlazor's. */
+    .paged-list__items ::deep .mud-table-body .mud-table-cell {
+        padding-top: 8px;
+        padding-bottom: 8px;
+    }
+
+    /* A scrollbar thumb from the theme instead of MudBlazor's fixed grey. */
+    .paged-list__items,
+    .paged-list__items ::deep .mud-table-container {
+        scrollbar-color: var(--mud-palette-text-disabled) transparent;
+    }
+
+.paged-list__pager {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+    padding-top: 12px;
+    border-top: 1px solid var(--mud-palette-lines-default);
+}
+
+.paged-list__controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+}
+
+/* "Per page" and the size it labels stay together when the controls wrap. */
+.paged-list__size {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}

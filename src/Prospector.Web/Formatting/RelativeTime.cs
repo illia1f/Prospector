@@ -7,6 +7,8 @@ namespace Prospector.Web.Formatting;
 /// </summary>
 internal static class RelativeTime
 {
+    private const string DateFormat = "d MMM yyyy";
+
     public static string FormatSince(DateTimeOffset moment, DateTimeOffset now)
     {
         var days = (now.ToLocalTime().Date - moment.ToLocalTime().Date).Days;
@@ -22,5 +24,10 @@ internal static class RelativeTime
     }
 
     public static string FormatDate(DateTimeOffset moment) =>
-        moment.ToLocalTime().ToString("d MMM yyyy", CultureInfo.CurrentCulture);
+        moment.ToLocalTime().ToString(DateFormat, CultureInfo.CurrentCulture);
+
+    /// <summary>
+    /// A day that has no time of day, written like every other date.
+    /// </summary>
+    public static string FormatDate(DateOnly day) => day.ToString(DateFormat, CultureInfo.CurrentCulture);
 }

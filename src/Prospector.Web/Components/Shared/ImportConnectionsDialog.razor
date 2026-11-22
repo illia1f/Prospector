@@ -1,0 +1,93 @@
+<MudDialog>
+    <TitleContent>
+        <MudText Typo="Typo.h6">Import LinkedIn connections</MudText>
+        <MudText Typo="Typo.body2" Class="mud-text-secondary">
+            People in your network who aren't @ConnectedInText yet become @Connected. Everyone else in the file is added
+            as @Connected, except prospects: those are left as they are.
+        </MudText>
+    </TitleContent>
+    <DialogContent>
+        @if (_found is null)
+        {
+            <MudStack Spacing="3" Class="pt-2">
+                <MudText Typo="Typo.body2">
+                    On LinkedIn, open <strong>Settings</strong> → <strong>Data privacy</strong> →
+                    <strong>Get a copy of your data</strong>, tick <strong>Connections</strong> and request the archive.
+                    LinkedIn emails a download link, usually within minutes. Choose the <code>Connections.csv</code> from
+                    that download.
+                </MudText>
+                @if (_error is not null)
+                {
+                    <MudAlert Severity="Severity.Warning" Variant="Variant.Outlined" Dense="true">@_error</MudAlert>
+                }
+                <MudFileUpload @ref="_upload" T="IBrowserFile" FilesChanged="OnFileChosenAsync" Accept=".csv" Disabled="_busy">
+                    <CustomContent>
+                        <MudButton Variant="Variant.Outlined" Color="Color.Primary" Disabled="_busy"
+                                   StartIcon="@Icons.Material.Rounded.UploadFile"
+                                   OnClick="@context.OpenFilePickerAsync">Choose Connections.csv</MudButton>
+                    </CustomContent>
+                </MudFileUpload>
+            </MudStack>
+        }
+        else
+        {
+            <MudStack Spacing="3" Class="pt-2">
+                <MudText Typo="Typo.body2" Class="mud-text-secondary">@Summary</MudText>
+                @if (_rows.Count == 0)
+                {
+                    <MudText Typo="Typo.body2">Nothing to change.</MudText>
+                }
+                else
+                {
+                    <MudTable Items="_rows.Take(PreviewLimit)" Dense="true" Outlined="true" Elevation="0"
+                              Breakpoint="Breakpoint.None" FixedHeader="true" Height="@TableHeight">
+                        <HeaderContent>
+                            <MudTh>Person</MudTh>
+                            <MudTh>Now</MudTh>
+                            <MudTh>Connected on</MudTh>
+                        </HeaderContent>
+                        <RowTemplate>
+                            <MudTd>
+                                <MudStack Spacing="0">
+                                    <MudText Typo="Typo.subtitle2">@context.Name</MudText>
+                                    @if (context.Detail is not null)
+                                    {
+                                        <MudText Typo="Typo.caption" Class="mud-text-secondary">@context.Detail</MudText>
+                                    }
+                                </MudStack>
+                            </MudTd>
+                            <MudTd>
+                                @if (context.Outreach is { } status)
+                                {
+                                    <OutreachStatusChip Status="status" />
+                                }
+                                else
+                                {
+                                    <MudText Typo="Typo.body2" Class="mud-text-secondary">New</MudText>
+                                }
+                            </MudTd>
+                            <MudTd Style="white-space: nowrap;">@RelativeTime.FormatDate(context.ConnectedOn)</MudTd>
+                        </RowTemplate>
+                    </MudTable>
+                    @if (_rows.Count > PreviewLimit)
+                    {
+                        <MudText Typo="Typo.caption" Class="mud-text-secondary">And @(_rows.Count - PreviewLimit) more.</MudText>
+                    }
+                }
+            </MudStack>
+        }
+    </DialogContent>
+    <DialogActions>
+        @if (_rows.Count > 0)
+        {
+            <MudButton Variant="Variant.Text" OnClick="Cancel">Cancel</MudButton>
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="_busy" OnClick="ConfirmAsync">
+                @ConfirmLabel
+            </MudButton>
+        }
+        else
+        {
+            <MudButton Variant="Variant.Text" OnClick="Cancel">Close</MudButton>
+        }
+    </DialogActions>
+</MudDialog>

@@ -10,6 +10,20 @@
     gap: 12px;
 }
 
+/* Initials on a tint of the accent: marks the start of a row without drawing a ring around every person. */
+.person__avatar {
+    display: inline-grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    color: var(--mud-palette-primary);
+    background-color: rgba(var(--mud-palette-primary-rgb), 0.12);
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
 .person__text {
     display: flex;
     flex-direction: column;

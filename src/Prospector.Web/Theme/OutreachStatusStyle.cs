@@ -4,7 +4,8 @@ using MudBlazor;
 namespace Prospector.Web.Theme;
 
 /// <summary>
-/// How each outreach status looks everywhere it appears: the status chip, the filter chips and the "Update" menu.
+/// How each outreach status looks and is named everywhere it appears: the status chip, the filter chips, the "Update"
+/// menu and the snackbar after a change.
 /// </summary>
 internal static class OutreachStatusStyle
 {
@@ -15,11 +16,13 @@ internal static class OutreachStatusStyle
         _ => status.ToString(),
     };
 
+    // One hue per step, far apart, so a column of chips reads at a glance: grey = nothing done, amber = waiting on
+    // them, sky = connected, purple = waiting on an answer, green = they answered.
     public static Color GetColor(OutreachStatus status) => status switch
     {
-        OutreachStatus.RequestSent => Color.Info,
-        OutreachStatus.Connected => Color.Secondary,
-        OutreachStatus.Messaged => Color.Primary,
+        OutreachStatus.RequestSent => Color.Warning,
+        OutreachStatus.Connected => Color.Info,
+        OutreachStatus.Messaged => Color.Tertiary,
         OutreachStatus.Replied => Color.Success,
         _ => Color.Default,
     };

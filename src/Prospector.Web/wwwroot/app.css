@@ -2,7 +2,7 @@
  * Global styles, kept small. Colour, type and radius come from the theme (src/Prospector.Web/Theme/AppTheme.cs)
  * through the CSS variables MudBlazor generates from it: write var(--mud-palette-*) and
  * var(--mud-default-borderradius), never colour literals. Styles for one component go in its .razor.css.
- * Rules: docs/guide/ui.md.
+ * Rules: docs/guide/developing/viewer-ui-rules.md.
  */
 
 html,
@@ -56,6 +56,33 @@ code {
     font-weight: 600;
 }
 
+/* The space between a page's header and what follows it; PagedList lets its items scroll through it. */
+:root {
+    --page-header-gap: 16px;
+}
+
+/*
+ * A page is exactly as tall as the window, so the window itself never scrolls: the page header and the pager stay
+ * put and only the list between them scrolls (Components/Shared/PagedList). The height passes down from the main
+ * content to the page container to the list. On a very short window that would leave the list too little room, so
+ * there the whole page scrolls.
+ */
+@media (min-height: 560px) {
+    .mud-main-content {
+        display: flex;
+        flex-direction: column;
+        box-sizing: border-box;
+        height: 100dvh;
+    }
+
+    .app-page {
+        display: flex;
+        flex: 1 1 auto;
+        flex-direction: column;
+        min-height: 0;
+    }
+}
+
 /* Hidden on screen, still read by screen readers (e.g. the header of a table's action column). */
 .visually-hidden {
     position: absolute;
@@ -79,6 +106,21 @@ code {
 .mud-button-filled:focus-visible {
     box-shadow: none;
 }
+
+/* An outlined button without a colour gets the hairline of inputs and chips, so a column of them stays quiet. */
+.mud-button-outlined.mud-button-outlined-default {
+    border-color: var(--mud-palette-lines-inputs);
+}
+
+/* Snackbars: room for a message next to a button, and the button keeps its label on one line. */
+.mud-snackbar {
+    max-width: 600px;
+}
+
+    .mud-snackbar .mud-snackbar-action-button {
+        flex-shrink: 0;
+        white-space: nowrap;
+    }
 
 .blazor-error-boundary {
     padding: 1rem;

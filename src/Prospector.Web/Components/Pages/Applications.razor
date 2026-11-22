@@ -36,8 +36,8 @@ else if (_applications.Count == 0)
 }
 else
 {
-    <MudTable Items="Visible" Hover="true" Outlined="true" Elevation="0" Breakpoint="Breakpoint.Sm"
-              RowsPerPage="Paging.PageSize" @bind-CurrentPage="_page">
+    <PagedList Items="Visible" @bind-Page="_page" Context="pageItems">
+    <MudTable Items="pageItems" Hover="true" Outlined="true" Elevation="0" Breakpoint="Breakpoint.Sm">
         <HeaderContent>
             <MudTh>Role</MudTh>
             <MudTh>Status</MudTh>
@@ -88,8 +88,6 @@ else
         <NoRecordsContent>
             <MudText Typo="Typo.body2" Class="mud-text-secondary pa-4">Nothing in @_view.ToLowerInvariant() right now.</MudText>
         </NoRecordsContent>
-        <PagerContent>
-            <MudTablePager PageSizeOptions="Paging.PageSizeOptions" />
-        </PagerContent>
     </MudTable>
+    </PagedList>
 }

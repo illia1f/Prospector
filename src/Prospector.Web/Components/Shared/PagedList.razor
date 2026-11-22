@@ -1,0 +1,30 @@
+@typeparam TItem
+
+<div class="paged-list">
+    @* A new page gets a new element, so it starts scrolled to its first item. *@
+    <div class="paged-list__items" @key="(CurrentPage, PageSize)">
+        @ChildContent(PageItems)
+    </div>
+    @if (Items.Count > 0)
+    {
+        <div class="paged-list__pager">
+            <MudText Typo="Typo.body2" Class="mud-text-secondary">@Range</MudText>
+            <div class="paged-list__controls">
+                <div class="paged-list__size">
+                    @* Said once, next to the button. A screen reader hears it from the button's own label instead. *@
+                    <MudText Typo="Typo.body2" Class="mud-text-secondary" aria-hidden="true">Per page</MudText>
+                    <MudMenu Label="@($"{PageSize}")" AriaLabel="@($"{PageSize} per page")" Variant="Variant.Outlined"
+                             Size="Size.Small" Dense="true" EndIcon="@Icons.Material.Rounded.ExpandMore"
+                             AnchorOrigin="Origin.TopRight" TransformOrigin="Origin.BottomRight">
+                        @foreach (var size in Paging.PageSizeOptions)
+                        {
+                            <MudMenuItem OnClick="() => ChangePageSizeAsync(size)">@size</MudMenuItem>
+                        }
+                    </MudMenu>
+                </div>
+                <MudPagination Count="PageCount" Selected="CurrentPage" SelectedChanged="OnPageSelectedAsync" Color="Color.Primary"
+                               Variant="Variant.Text" Size="Size.Small" BoundaryCount="1" MiddleCount="3" DropShadow="false" />
+            </div>
+        </div>
+    }
+</div>

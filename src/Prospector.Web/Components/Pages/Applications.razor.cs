@@ -31,9 +31,9 @@ public sealed partial class Applications
     private DateTimeOffset _now;
     private bool _busy;
     private string _view = AllView;
-    private int _page;
+    private int _page = 1;
 
-    private IEnumerable<JobApplicationSummary> Visible => (_applications ?? []).Where(a => IsIn(_view, a.Status));
+    private IReadOnlyList<JobApplicationSummary> Visible => [.. (_applications ?? []).Where(a => IsIn(_view, a.Status))];
 
     private string? Subtitle
     {
@@ -61,7 +61,7 @@ public sealed partial class Applications
     private void OnViewChanged(string? view)
     {
         _view = view ?? AllView;
-        _page = 0;
+        _page = 1;
     }
 
     private async Task OpenTrackDialogAsync()

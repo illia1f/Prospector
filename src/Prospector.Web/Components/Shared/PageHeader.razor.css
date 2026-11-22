@@ -1,23 +1,11 @@
 /*
- * The header sticks under the app bar while the list scrolls. The negative margin pulls it over the page container's
- * top padding (MudContainer py-8 = 32px) and the matching padding puts the text back, so nothing jumps when it sticks
- * and the list never shows through the gap above it.
+ * The header needs nothing to stay in view: on a list page only the list under it scrolls (wwwroot/app.css).
+ * Its line marks where the list disappears.
  */
 .page-header {
-    position: sticky;
-    top: var(--mud-appbar-height);
-    z-index: 2;
-    margin: -32px 0 16px;
-    padding: 32px 0 16px;
+    margin-bottom: var(--page-header-gap);
+    padding-bottom: 16px;
     border-bottom: 1px solid var(--mud-palette-lines-default);
-    background-color: var(--mud-palette-background);
-}
-
-/* On very short screens a fixed header would leave too little room for the list. */
-@media (max-height: 560px) {
-    .page-header {
-        position: static;
-    }
 }
 
 .page-header__top {

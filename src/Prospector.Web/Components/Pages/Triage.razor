@@ -3,12 +3,18 @@
 <PageTitle>Triage · Prospector</PageTitle>
 
 <PageHeader Title="Triage" Subtitle="@Subtitle">
-    @if (_prospects is { Count: > 0 })
-    {
-        <MudTextField T="string" Value="_filter" ValueChanged="OnFilterChanged" Placeholder="Filter by name, title or company"
-                      Variant="Variant.Outlined" Margin="Margin.Dense" Adornment="Adornment.Start"
-                      AdornmentIcon="@Icons.Material.Rounded.Search" Immediate="true" Clearable="true" />
-    }
+    <Actions>
+        <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Rounded.Refresh" Disabled="_pendingId is not null"
+                   OnClick="LoadAsync">Refresh</MudButton>
+    </Actions>
+    <ChildContent>
+        @if (_prospects is { Count: > 0 })
+        {
+            <MudTextField T="string" Value="_filter" ValueChanged="OnFilterChanged" Placeholder="Filter by name, title or company"
+                          Variant="Variant.Outlined" Margin="Margin.Dense" Adornment="Adornment.Start"
+                          AdornmentIcon="@Icons.Material.Rounded.Search" Immediate="true" Clearable="true" />
+        }
+    </ChildContent>
 </PageHeader>
 
 @if (_prospects is null)
@@ -23,27 +29,21 @@ else if (_prospects.Count == 0)
 }
 else
 {
-    <div class="queue">
-        @foreach (var prospect in CurrentPage)
-        {
-            <ProspectCard @key="prospect.Id" Prospect="prospect" Now="_now" SnoozeDays="SnoozeDays"
-                          Busy="_pendingId is not null" Pending="_pendingId == prospect.Id"
-                          OnAccept="() => AcceptAsync(prospect)"
-                          OnReject="() => RejectAsync(prospect)"
-                          OnSnooze="() => SnoozeAsync(prospect)" />
-        }
+    <PagedList Items="Visible" @bind-Page="_page" Context="pageItems">
+        <div class="queue">
+            @foreach (var prospect in pageItems)
+            {
+                <ProspectCard @key="prospect.Id" Prospect="prospect" Now="_now" SnoozeDays="SnoozeDays"
+                              Busy="_pendingId is not null" Pending="_pendingId == prospect.Id"
+                              OnAccept="() => AcceptAsync(prospect)"
+                              OnReject="() => RejectAsync(prospect)"
+                              OnSnooze="() => SnoozeAsync(prospect)" />
+            }
 
-        @if (Visible.Count == 0)
-        {
-            <MudText Typo="Typo.body2" Class="mud-text-secondary pa-4">Nobody matches "@_filter".</MudText>
-        }
-    </div>
-
-    @if (PageCount > 1)
-    {
-        <div class="pager">
-            <MudPagination Count="PageCount" Selected="_page" SelectedChanged="OnPageChangedAsync" Color="Color.Primary"
-                           Variant="Variant.Text" Size="Size.Small" BoundaryCount="1" MiddleCount="3" />
+            @if (pageItems.Count == 0)
+            {
+                <MudText Typo="Typo.body2" Class="mud-text-secondary pa-4">Nobody matches "@_filter".</MudText>
+            }
         </div>
-    }
+    </PagedList>
 }

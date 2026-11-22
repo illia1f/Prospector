@@ -1,6 +1,7 @@
 using Prospector.Application;
 using Prospector.Infrastructure;
 using Prospector.Web.Components;
+using Prospector.Web.Components.Shared;
 using Prospector.Web.Services;
 using MudBlazor;
 using MudBlazor.Services;
@@ -16,13 +17,15 @@ var builder = WebApplication.CreateBuilder(new WebApplicationOptions
 builder.Services.AddRazorComponents().AddInteractiveServerComponents();
 builder.Services.AddMudServices(options =>
 {
-    options.SnackbarConfiguration.PositionClass = Defaults.Classes.Position.BottomRight;
-    options.SnackbarConfiguration.SnackbarVariant = Variant.Filled;
+    // Bottom centre: the bottom right corner belongs to the pager of every list (PagedList).
+    options.SnackbarConfiguration.PositionClass = Defaults.Classes.Position.BottomCenter;
+    options.SnackbarConfiguration.SnackbarVariant = Variant.Outlined;
     options.SnackbarConfiguration.ShowCloseIcon = true;
     options.SnackbarConfiguration.VisibleStateDuration = 4000;
 });
 builder.Services.AddApplication().AddInfrastructure(builder.Configuration);
 builder.Services.AddScoped<UiActions>();
+builder.Services.AddScoped<PageSizeChoice>();
 
 var app = builder.Build();
 await app.Services.InitializeDatabaseAsync();

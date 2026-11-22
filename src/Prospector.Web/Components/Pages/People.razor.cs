@@ -1,9 +1,9 @@
 using Microsoft.AspNetCore.Components;
-using Prospector.Application.Common;
+using MudBlazor;
 using Prospector.Application.People;
 using Prospector.Domain.People;
+using Prospector.Web.Components.Shared;
 using Prospector.Web.Services;
-using Prospector.Web.Theme;
 
 namespace Prospector.Web.Components.Pages;
 
@@ -12,10 +12,13 @@ public sealed partial class People : IDisposable
     private readonly SemaphoreSlim _searchGate = new(1, 1);
 
     [Inject]
-    private FindPeople FindPeople { get; set; } = null!;
+    private BrowsePeople BrowsePeople { get; set; } = null!;
 
     [Inject]
     private UiActions Actions { get; set; } = null!;
+
+    [Inject]
+    private IDialogService Dialogs { get; set; } = null!;
 
     [Inject]
     private TimeProvider Clock { get; set; } = null!;
@@ -25,12 +28,12 @@ public sealed partial class People : IDisposable
     private string? _name;
     private string? _company;
     private OutreachStatus? _outreach;
-    private int _page;
+    private int _page = 1;
     private bool _busy;
 
     private bool IsFiltered => !string.IsNullOrWhiteSpace(_name) || !string.IsNullOrWhiteSpace(_company);
 
-    private IEnumerable<PersonSummary> Visible => (_people ?? []).Where(p => _outreach is null || p.Outreach == _outreach);
+    private IReadOnlyList<PersonSummary> Visible => [.. (_people ?? []).Where(p => _outreach is null || p.Outreach == _outreach)];
 
     private string? Subtitle => _people switch
     {
@@ -45,21 +48,21 @@ public sealed partial class People : IDisposable
     private Task OnNameChangedAsync(string? value)
     {
         _name = value;
-        _page = 0;
+        _page = 1;
         return SearchAsync();
     }
 
     private Task OnCompanyChangedAsync(string? value)
     {
         _company = value;
-        _page = 0;
+        _page = 1;
         return SearchAsync();
     }
 
     private void OnOutreachChanged(OutreachStatus? status)
     {
         _outreach = status;
-        _page = 0;
+        _page = 1;
     }
 
     // Searches run one at a time: two fields can fire together, and the page's database context allows one operation.
@@ -69,7 +72,7 @@ public sealed partial class People : IDisposable
         try
         {
             _now = Clock.GetUtcNow();
-            _people = await FindPeople.HandleAsync(_name, _company, QueryLimits.Max, CancellationToken.None);
+            _people = await BrowsePeople.HandleAsync(_name, _company, CancellationToken.None);
         }
         finally
         {
@@ -81,11 +84,19 @@ public sealed partial class People : IDisposable
     private async Task ChangeOutreachAsync(PersonSummary person, OutreachStatus status)
     {
         _busy = true;
-        await Actions.RunAsync<ChangeOutreachStatus>(
-            (change, ct) => change.HandleAsync(person.Id, status, ct),
-            $"{person.Name}: {OutreachStatusStyle.GetLabel(status)}.");
+        await Actions.ChangeOutreachAsync(person.Id, person.Name, status);
         await SearchAsync();
         _busy = false;
+    }
+
+    private async Task OpenImportDialogAsync()
+    {
+        var options = new DialogOptions { MaxWidth = MaxWidth.Small, FullWidth = true, CloseButton = true };
+        var dialog = await Dialogs.ShowAsync<ImportConnectionsDialog>(title: null, options);
+        await dialog.Result;
+
+        // Reloaded however the dialog closed: an import it refused means the list on screen is stale too.
+        await SearchAsync();
     }
 
     private int CountIn(OutreachStatus status) => (_people ?? []).Count(p => p.Outreach == status);

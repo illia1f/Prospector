@@ -4,27 +4,33 @@
 <PageTitle>People · Prospector</PageTitle>
 
 <PageHeader Title="People" Subtitle="@Subtitle">
-    <div class="filters">
-        <MudTextField T="string" Value="_name" ValueChanged="OnNameChangedAsync" DebounceInterval="300"
-                      Placeholder="Search by name" Variant="Variant.Outlined" Margin="Margin.Dense" Clearable="true"
-                      Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Rounded.Search" />
-        <MudTextField T="string" Value="_company" ValueChanged="OnCompanyChangedAsync" DebounceInterval="300"
-                      Placeholder="Company" Variant="Variant.Outlined" Margin="Margin.Dense" Clearable="true"
-                      Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Rounded.Business" />
-    </div>
-    @if (_people is { Count: > 0 })
-    {
-        <MudChipSet T="OutreachStatus?" SelectedValue="_outreach" SelectedValueChanged="OnOutreachChanged"
-                    SelectionMode="SelectionMode.ToggleSelection" CheckMark="false" Class="mt-3">
-            @foreach (var status in Enum.GetValues<OutreachStatus>())
-            {
-                <MudChip T="OutreachStatus?" Value="status" Variant="Variant.Outlined" Size="Size.Small"
-                         SelectedColor="@OutreachStatusStyle.GetColor(status)" Icon="@OutreachStatusStyle.GetIcon(status)">
-                    @OutreachStatusStyle.GetLabel(status) <span class="chip-count">@CountIn(status)</span>
-                </MudChip>
-            }
-        </MudChipSet>
-    }
+    <Actions>
+        <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Rounded.UploadFile" Disabled="_busy"
+                   OnClick="OpenImportDialogAsync">Import connections</MudButton>
+    </Actions>
+    <ChildContent>
+        <div class="filters">
+            <MudTextField T="string" Value="_name" ValueChanged="OnNameChangedAsync" DebounceInterval="300"
+                          Placeholder="Search by name" Variant="Variant.Outlined" Margin="Margin.Dense" Clearable="true"
+                          Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Rounded.Search" />
+            <MudTextField T="string" Value="_company" ValueChanged="OnCompanyChangedAsync" DebounceInterval="300"
+                          Placeholder="Company" Variant="Variant.Outlined" Margin="Margin.Dense" Clearable="true"
+                          Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Rounded.Business" />
+        </div>
+        @if (_people is { Count: > 0 })
+        {
+            <MudChipSet T="OutreachStatus?" SelectedValue="_outreach" SelectedValueChanged="OnOutreachChanged"
+                        SelectionMode="SelectionMode.ToggleSelection" CheckMark="false" Class="mt-3">
+                @foreach (var status in Enum.GetValues<OutreachStatus>())
+                {
+                    <MudChip T="OutreachStatus?" Value="status" Variant="Variant.Outlined" Size="Size.Small"
+                             SelectedColor="@OutreachStatusStyle.GetColor(status)" Icon="@OutreachStatusStyle.GetIcon(status)">
+                        @OutreachStatusStyle.GetLabel(status) <span class="chip-count">@CountIn(status)</span>
+                    </MudChip>
+                }
+            </MudChipSet>
+        }
+    </ChildContent>
 </PageHeader>
 
 @if (_people is null)
@@ -34,7 +40,7 @@
 else if (_people.Count == 0 && !IsFiltered)
 {
     <EmptyState Icon="@Icons.Material.Rounded.People" Title="Your network is empty">
-        People you accept on the Triage page appear here.
+        People you accept on the Triage page appear here, and so do the LinkedIn connections you import.
     </EmptyState>
 }
 else if (_people.Count == 0)
@@ -45,8 +51,8 @@ else if (_people.Count == 0)
 }
 else
 {
-    <MudTable Items="Visible" Hover="true" Outlined="true" Elevation="0" Breakpoint="Breakpoint.Sm"
-              RowsPerPage="Paging.PageSize" @bind-CurrentPage="_page">
+    <PagedList Items="Visible" @bind-Page="_page" Context="pageItems">
+    <MudTable Items="pageItems" Hover="true" Outlined="true" Elevation="0" Breakpoint="Breakpoint.Sm">
         <HeaderContent>
             <MudTh>Person</MudTh>
             <MudTh>Company</MudTh>
@@ -58,7 +64,7 @@ else
         <RowTemplate>
             <MudTd DataLabel="Person">
                 <div class="person">
-                    <MudAvatar Size="Size.Small" Color="Color.Primary" Variant="Variant.Outlined">@GetInitials(context.Name)</MudAvatar>
+                    <span class="person__avatar" aria-hidden="true">@GetInitials(context.Name)</span>
                     <div class="person__text">
                         <MudText Typo="Typo.subtitle2">@context.Name</MudText>
                         @if (context.Title is not null)
@@ -113,8 +119,6 @@ else
                 Nobody here is @(_outreach is { } status ? OutreachStatusStyle.GetLabel(status).ToLowerInvariant() : "listed").
             </MudText>
         </NoRecordsContent>
-        <PagerContent>
-            <MudTablePager PageSizeOptions="Paging.PageSizeOptions" />
-        </PagerContent>
     </MudTable>
+    </PagedList>
 }

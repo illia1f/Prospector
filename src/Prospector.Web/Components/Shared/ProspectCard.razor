@@ -26,21 +26,22 @@
         {
             <p class="prospect__reasons">@Prospect.ScoreReasons</p>
         }
-
-        <MudText Typo="Typo.caption" Class="mud-text-secondary">Found @RelativeTime.FormatSince(Prospect.DiscoveredAt, Now)</MudText>
     </div>
 
-    <div class="prospect__actions">
-        <MudButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Small" StartIcon="@Icons.Material.Rounded.Check"
-                   Disabled="Busy" OnClick="OnAccept">Accept</MudButton>
-        <MudTooltip Text="Never show this person again">
-            <MudButton Variant="Variant.Outlined" Color="Color.Error" Size="Size.Small" StartIcon="@Icons.Material.Rounded.Close"
-                       Disabled="Busy" OnClick="OnReject">Reject</MudButton>
-        </MudTooltip>
-        <MudTooltip Text="@($"Hide for {SnoozeDays} days")">
-            <MudButton Variant="Variant.Text" Size="Size.Small" StartIcon="@Icons.Material.Rounded.Snooze" Class="prospect__snooze"
-                       Disabled="Busy" OnClick="OnSnooze">Snooze</MudButton>
-        </MudTooltip>
+    <div class="prospect__side">
+        <div class="prospect__actions">
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Small" StartIcon="@Icons.Material.Rounded.Check"
+                       Disabled="Busy" OnClick="OnAccept">Accept</MudButton>
+            <MudTooltip Text="Never show this person again">
+                <MudButton Variant="Variant.Outlined" Color="Color.Error" Size="Size.Small" StartIcon="@Icons.Material.Rounded.Close"
+                           Disabled="Busy" OnClick="OnReject">Reject</MudButton>
+            </MudTooltip>
+            <MudTooltip Text="@($"Hide for {SnoozeDays} days")">
+                <MudButton Variant="Variant.Text" Size="Size.Small" StartIcon="@Icons.Material.Rounded.Snooze" Class="prospect__snooze"
+                           Disabled="Busy" OnClick="OnSnooze">Snooze</MudButton>
+            </MudTooltip>
+        </div>
+        <MudText Typo="Typo.caption" Class="mud-text-secondary">Found @RelativeTime.FormatSince(Prospect.DiscoveredAt, Now)</MudText>
     </div>
 </article>
 

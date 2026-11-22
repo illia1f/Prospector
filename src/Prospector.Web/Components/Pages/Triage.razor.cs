@@ -1,16 +1,19 @@
 using Microsoft.AspNetCore.Components;
-using Microsoft.JSInterop;
 using Prospector.Application.Common;
 using Prospector.Application.Prospects;
+using Prospector.Domain.People;
 using Prospector.Domain.Prospects;
-using Prospector.Web.Components.Shared;
 using Prospector.Web.Services;
+using Prospector.Web.Theme;
 
 namespace Prospector.Web.Components.Pages;
 
 public sealed partial class Triage
 {
     private const int SnoozeDays = 30;
+
+    // The step that usually follows accepting someone: I send them a connection request.
+    private const OutreachStatus StatusAfterAccept = OutreachStatus.RequestSent;
 
     [Inject]
     private GetTriageQueue TriageQueue { get; set; } = null!;
@@ -20,9 +23,6 @@ public sealed partial class Triage
 
     [Inject]
     private TimeProvider Clock { get; set; } = null!;
-
-    [Inject]
-    private IJSRuntime JS { get; set; } = null!;
 
     private IReadOnlyList<ProspectSummary>? _prospects;
     private DateTimeOffset _now;
@@ -37,22 +37,17 @@ public sealed partial class Triage
         _ => $"{_prospects.Count} people waiting for your decision, best matches first",
     };
 
-    private List<ProspectSummary> Visible => string.IsNullOrWhiteSpace(_filter)
-        ? [.. _prospects ?? []]
+    private IReadOnlyList<ProspectSummary> Visible => string.IsNullOrWhiteSpace(_filter)
+        ? _prospects ?? []
         : [.. (_prospects ?? []).Where(p => Matches(p, _filter.Trim()))];
-
-    private int PageCount => Paging.CountPages(Visible.Count);
-
-    private IEnumerable<ProspectSummary> CurrentPage => Visible.Skip((_page - 1) * Paging.PageSize).Take(Paging.PageSize);
 
     protected override Task OnInitializedAsync() => LoadAsync();
 
-    // After a decision the queue shrinks; stay on the same page unless it no longer exists.
+    // Runs when the page opens, after every decision, and from Refresh: prospects an agent saved since then show up.
     private async Task LoadAsync()
     {
         _now = Clock.GetUtcNow();
         _prospects = await TriageQueue.HandleAsync(QueryLimits.Max, CancellationToken.None);
-        _page = Math.Min(_page, PageCount);
     }
 
     private void OnFilterChanged(string? value)
@@ -61,38 +56,31 @@ public sealed partial class Triage
         _page = 1;
     }
 
-    // The pager sits under the list, so a new page starts scrolled to its first card.
-    private async Task OnPageChangedAsync(int page)
-    {
-        _page = page;
-        try
-        {
-            await JS.InvokeVoidAsync("scrollTo", 0, 0);
-        }
-        catch (JSDisconnectedException)
-        {
-            // The tab closed or lost its connection; there is nothing left to scroll.
-        }
-    }
-
+    // The snackbar offers the next step, so marking the request as sent needs no trip to the People page.
     private Task AcceptAsync(ProspectSummary prospect) =>
-        DecideAsync<AcceptProspect>(prospect, (accept, ct) => accept.HandleAsync(prospect.Id, ct), $"{prospect.Name} added to your network.");
+        DecideAsync(prospect, () => Actions.RunAsync<AcceptProspect, int>(
+            (accept, ct) => accept.HandleAsync(prospect.Id, ct),
+            $"{prospect.Name} added to your network.",
+            personId => new FollowUp(
+                $"Mark as {OutreachStatusStyle.GetLabel(StatusAfterAccept).ToLowerInvariant()}",
+                actions => actions.ChangeOutreachAsync(personId, prospect.Name, StatusAfterAccept))));
 
     private Task RejectAsync(ProspectSummary prospect) =>
-        DecideAsync<RejectProspect>(prospect, (reject, ct) => reject.HandleAsync(prospect.Id, RejectScope.Person, note: null, ct),
-            $"{prospect.Name} rejected.");
+        DecideAsync(prospect, () => Actions.RunAsync<RejectProspect>(
+            (reject, ct) => reject.HandleAsync(prospect.Id, RejectScope.Person, note: null, ct),
+            $"{prospect.Name} rejected."));
 
     private Task SnoozeAsync(ProspectSummary prospect) =>
-        DecideAsync<SnoozeProspect>(prospect, (snooze, ct) => snooze.HandleAsync(prospect.Id, TimeSpan.FromDays(SnoozeDays), ct),
-            $"{prospect.Name} snoozed for {SnoozeDays} days.");
+        DecideAsync(prospect, () => Actions.RunAsync<SnoozeProspect>(
+            (snooze, ct) => snooze.HandleAsync(prospect.Id, TimeSpan.FromDays(SnoozeDays), ct),
+            $"{prospect.Name} snoozed for {SnoozeDays} days."));
 
     // One decision at a time: the reload uses the page's database context, which doesn't allow parallel operations.
     // The queue is reloaded after a failure too: a refused decision usually means the card on screen is out of date.
-    private async Task DecideAsync<TUseCase>(ProspectSummary prospect, Func<TUseCase, CancellationToken, Task> action, string successMessage)
-        where TUseCase : notnull
+    private async Task DecideAsync(ProspectSummary prospect, Func<Task> decide)
     {
         _pendingId = prospect.Id;
-        await Actions.RunAsync(action, successMessage);
+        await decide();
         await LoadAsync();
         _pendingId = null;
     }
