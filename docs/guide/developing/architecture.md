@@ -1,7 +1,7 @@
 # Architecture
 
 Clean layers: dependencies point inward, toward the domain. The rule itself is described in
-[separation-of-concerns.md](../agents/rules/separation-of-concerns.md); this page maps it onto this repository.
+[separation-of-concerns.md](../../agents/rules/separation-of-concerns.md); this page maps it onto this repository.
 
 ```
 Prospector.Mcp ─┐
@@ -17,7 +17,7 @@ Prospector.Web ─┘                                        ▲
 | `src/Prospector.Infrastructure` | EF Core + SQLite: implements the ports, migrations, startup | `ProfileKeyLookup`, `DatabaseInitializer` |
 | `src/Prospector.Mcp` | MCP server for agents. Thin tools, one use case each | `commit_search_page` |
 | `src/Prospector.Web` | Blazor Server viewer (MudBlazor). Pages call use cases directly | Triage page |
-| `tools/Prospector.AgentSetup` | Dev tooling, not part of the app: prints the agents' MCP configs and tool approvals for [setup](setup.md). References no app project | `CodexConfigWriter` |
+| `tools/Prospector.AgentSetup` | Dev tooling, not part of the app: prints the agents' MCP configs and tool approvals for setup ([Agent config](agent-config.md)). References no app project | `CodexConfigWriter` |
 | `tests/*` | One test project per layer, plus one for the setup tool | |
 
 ## Key ideas
@@ -40,4 +40,4 @@ Prospector.Web ─┘                                        ▲
 3. New data access → an interface in `Application`, implemented in `Infrastructure`, registered in
    `Infrastructure/DependencyInjection.cs`.
 4. Expose it → an MCP tool, a web page, or both.
-5. Schema changed → follow [Database](database.md#changing-the-schema).
+5. Schema changed → follow [Database schema](database-schema.md#changing-the-schema).

@@ -5,8 +5,10 @@ Items under "Now" are decided; everything under "Later" is a candidate and may c
 
 What exists today: agents find **people** on Clay, save them as prospects and score them; I triage prospects in the
 web viewer and mark how far I got in reaching out to each accepted person (request sent, connected, messaged,
-replied); jobs and applications are entered by hand in the web viewer. A new place to search people is added as a
-platform pack, without touching the core ([Platforms](platforms.md)); Clay is the only pack so far.
+replied), one by one or by importing the connections file LinkedIn exports, which also adds the people I am
+already connected to ([Daily workflow](using/daily-workflow.md#import-connections-from-linkedin)); jobs and
+applications are entered by hand in the web viewer. A new place to search people is added as a platform pack, without touching the core
+([Platforms](developing/platforms.md)); Clay is the only pack so far.
 
 ## Now: job search
 

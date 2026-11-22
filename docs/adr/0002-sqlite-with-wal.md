@@ -14,7 +14,7 @@ the web viewer.
 ## Decision
 
 One SQLite file, opened in WAL mode by both apps. Where it lives and how to move it is in
-[Database](../guide/database.md).
+[Data and backups](../guide/using/data-and-backups.md).
 
 ## Why
 

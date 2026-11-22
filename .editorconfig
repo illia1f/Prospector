@@ -336,5 +336,5 @@ dotnet_diagnostic.CA1310.severity = warning
 # check this because it can't see return types. It skips [Fact]/[Theory] methods by itself but checks
 # test helpers. Razor @code blocks compile to generated code, which build analyzers skip: neither this
 # rule nor IDE1006 checks them. Components with methods keep their C# in a .razor.cs code-behind,
-# which both rules check (docs/guide/ui.md).
+# which both rules check (docs/guide/developing/viewer-ui-rules.md).
 dotnet_diagnostic.VSTHRD200.severity = warning

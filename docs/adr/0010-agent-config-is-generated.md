@@ -17,7 +17,7 @@ be the same on every machine.
 `.agents/` is the committed source: skills and `permissions.json`. The list of MCP servers lives in the setup tool.
 Setup generates each agent's own files from those. The generated files are gitignored and overwritten on every run.
 
-Which file is written when is listed in [Setup](../guide/setup.md#what-setup-does).
+Which file is written when is listed in [Agent config](../guide/developing/agent-config.md#what-setup-writes).
 
 ## Why
 

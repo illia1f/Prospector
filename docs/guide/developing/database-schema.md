@@ -1,19 +1,7 @@
-# Database
+# Database schema
 
-## Where the data lives
-
-- **File:** `data/prospector.db` at the repository root. `data/` is gitignored: it holds personal data about me and other people.
-- **Docker mode:** a Docker volume instead, a separate database: see [Setup](setup.md#docker-data).
-- **Backups:** `data/backups/`. A copy is taken automatically before any migration runs.
-- **Another location:** set `Database:FilePath` (configuration, environment variable `Database__FilePath`, or the
-  command-line argument `--Database:FilePath=...`). Relative paths resolve against the repository root, so both apps
-  open the same file whichever folder they start in. Defaults: `src/Prospector.Infrastructure/Persistence/DatabaseOptions.cs`.
-
-## Reading it
-
+Where the database file lives, its backups and how to open it: [Data and backups](../using/data-and-backups.md).
 `db/schema.sql` shows the current schema. It is **generated**, so don't edit it by hand.
-The file is plain SQLite, so any SQLite tool works (DB Browser for SQLite, the `sqlite3` CLI).
-Timestamps are stored as UTC text and statuses as their names, so rows read naturally.
 
 ## Changing the schema
 

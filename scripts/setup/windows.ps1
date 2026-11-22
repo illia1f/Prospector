@@ -3,7 +3,7 @@
 Spins up Prospector: checks prerequisites, builds, writes MCP configs and skill links for the agents found on PATH, starts the web viewer.
 
 .DESCRIPTION
-Docs: docs/guide/setup.md. Works with Windows PowerShell 5.1 and PowerShell 7.
+Docs: docs/guide/using/getting-started.md. Works with Windows PowerShell 5.1 and PowerShell 7.
 
 .EXAMPLE
 scripts\setup\windows.cmd docker

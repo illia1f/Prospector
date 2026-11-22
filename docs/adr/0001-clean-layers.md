@@ -13,7 +13,7 @@ same operations (save a search page, list prospects, score one) and the same rul
 ## Decision
 
 Four layers, each its own project: Domain, Application, Infrastructure, and then the two hosts (Mcp and Web) on top.
-Dependencies only point inward. The project map is in [Architecture](../guide/architecture.md).
+Dependencies only point inward. The project map is in [Architecture](../guide/developing/architecture.md).
 
 ## Why
 

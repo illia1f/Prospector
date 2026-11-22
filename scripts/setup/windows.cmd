@@ -1,5 +1,5 @@
 @echo off
-rem Windows entry point for setup: runs windows.ps1 (docs: docs/guide/setup.md). Batch files aren't subject to
+rem Windows entry point for setup: runs windows.ps1 (docs: docs/guide/using/getting-started.md). Batch files aren't subject to
 rem PowerShell's execution policy, and -ExecutionPolicy Bypass lifts it for this one run without changing any setting.
 setlocal
 powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0windows.ps1" %*

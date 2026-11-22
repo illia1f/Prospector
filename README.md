@@ -21,7 +21,7 @@ Claude Code / Codex ──/scout──▶ Clay MCP (find people)
 ## Quick start
 
 One command, in Docker or on the .NET SDK, builds everything, connects Claude Code and Codex and opens the viewer:
-see [Setup](docs/guide/setup.md#quick-start).
+see [Getting started](docs/guide/using/getting-started.md#quick-start).
 
 ## Developing
 
@@ -32,17 +32,13 @@ Requires the .NET SDK in `global.json`. Run from the repository root.
 | Build | `dotnet build` |
 | Test | `dotnet test` |
 | Run the web viewer | `dotnet run --project src/Prospector.Web`, then open the URL it prints |
-| Update the agents' MCP server after a code change | Run setup again ([Setup](docs/guide/setup.md)) |
+| Update the agents' MCP server after a code change | Run setup again ([Getting started](docs/guide/using/getting-started.md)) |
 
 The database is created and migrated automatically the first time either app starts.
 
 ## More
 
-- [Setup](docs/guide/setup.md): Docker or local, agent configs, troubleshooting
-- [Architecture](docs/guide/architecture.md): projects, layers, where code goes
-- [Database](docs/guide/database.md): where the data lives, changing the schema, backups
-- [MCP server](docs/guide/mcp-server.md): tools for agents, connecting Claude Code
-- [Platforms](docs/guide/platforms.md): how people are identified, and how to add a place to search
-- [Web viewer UI](docs/guide/ui.md): the theme and the rules every page follows
+- [Guide](docs/guide/README.md): every page, listed by what you want to do
+- [Daily workflow](docs/guide/using/daily-workflow.md): finding people, triage, outreach, applications
 - [Roadmap](docs/guide/roadmap.md): features planned next, and what is not planned
 - [Decisions](docs/adr/README.md): why things are built the way they are

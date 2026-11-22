@@ -22,7 +22,7 @@ FROM mcr.microsoft.com/dotnet/aspnet:11.0
 WORKDIR /app
 COPY --from=build /app ./
 
-# An absolute path skips the search for Prospector.slnx, which isn't in the image (docs/guide/database.md).
+# An absolute path skips the search for Prospector.slnx, which isn't in the image (docs/guide/using/data-and-backups.md).
 ENV Database__FilePath=/data/prospector.db \
     Database__BackupDirectory=/data/backups
 

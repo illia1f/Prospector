@@ -29,7 +29,9 @@ docs/
     plans/                 implementation plans: step-by-step how
     research/              investigations, codebase maps, reviews, findings
     scratch/               throwaway notes (gitignored, may vanish)
-  guide/                   HUMAN ZONE: project docs people read (overview, setup, architecture, roadmap)
+  guide/                   HUMAN ZONE: project docs people read; README.md is the index, by task
+    using/                 running and using the app (setup, daily workflow, data, troubleshooting)
+    developing/            changing the app (architecture, schema, MCP tools, platforms, UI rules, agent config)
   adr/                     HUMAN ZONE: decision records, one per decision; README.md is the index
 ```
 
@@ -79,4 +81,4 @@ This layout **overrides** default output paths of skills and plugins:
 
 Tool-managed state (`.claude/`, `.codex/`, plugin data such as `.claude/forge/`) stays where the tool requires. This rule covers markdown you author.
 
-**Skills** live only in `.agents/skills/` (committed; Codex reads it directly). `.claude/skills/` holds stubs that setup generates (frontmatter plus an `@` reference to the source) and git ignores: a skill created there is invisible to Codex and never committed. Never edit a stub; edit the source. See [setup.md](../../guide/setup.md).
+**Skills** live only in `.agents/skills/` (committed; Codex reads it directly). `.claude/skills/` holds stubs that setup generates (frontmatter plus an `@` reference to the source) and git ignores: a skill created there is invisible to Codex and never committed. Never edit a stub; edit the source. See [agent-config.md](../../guide/developing/agent-config.md).

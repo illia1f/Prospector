@@ -3,7 +3,7 @@
 Stops what scripts\setup\ started in Docker mode: the viewer and any MCP server containers agents left behind.
 
 .DESCRIPTION
-Docs: docs/guide/setup.md. Your data stays in the Docker volume, and the agent configs setup wrote stay
+Docs: docs/guide/using/getting-started.md. Your data stays in the Docker volume, and the agent configs setup wrote stay
 in place. Local mode has nothing to tear down: stop its viewer with Ctrl+C. Works with Windows PowerShell 5.1 and 7.
 
 .EXAMPLE

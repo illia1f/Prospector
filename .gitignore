@@ -22,7 +22,7 @@ imports/*
 .env.*
 !.env.example
 .claude/settings.local.json
-# Agent configs and skill stubs: generated per machine by scripts/setup/ (docs/guide/setup.md). The MCP
+# Agent configs and skill stubs: generated per machine by scripts/setup/ (docs/guide/developing/agent-config.md). The MCP
 # configs hold machine paths and the chosen run mode. Their sources (.agents/skills/, .agents/permissions.json,
 # tools/Prospector.AgentSetup) are committed.
 .agents/mcp.json

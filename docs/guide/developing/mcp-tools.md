@@ -1,6 +1,6 @@
-# MCP server
+# MCP tools
 
-`src/Prospector.Mcp` gives agents (Claude Code, Codex) access to the database over stdio. Each tool's full description, the text
+The MCP server in `src/Prospector.Mcp` gives agents (Claude Code, Codex) access to the database over stdio. Each tool's full description, the text
 agents read, is in its `[Description]` attribute in `src/Prospector.Mcp/Tools/`.
 
 ## Tools
@@ -20,8 +20,8 @@ Accepting, rejecting and snoozing prospects is deliberately missing: those decis
 ## Connecting agents
 
 Setup registers the server as `prospector` for Claude Code (`.mcp.json`) and Codex (`.codex/config.toml`), started from
-`publish/mcp/` in local mode or as a container in Docker mode: see [Setup](setup.md). After changing server code, run
-setup again.
+`publish/mcp/` in local mode or as a container in Docker mode: see [Agent config](agent-config.md). After changing server code, run
+setup again ([Getting started](../using/getting-started.md)).
 
 ## Errors agents see
 

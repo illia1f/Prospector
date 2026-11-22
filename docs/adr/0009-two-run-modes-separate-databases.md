@@ -20,7 +20,7 @@ corrupted.
   short-lived container per agent session.
 - Setup writes the agents' MCP config for the mode I picked, so an agent can't end up on the other mode's database.
 
-The details and commands are in [Setup](../guide/setup.md#docker-or-local).
+The details and commands are in [Getting started](../guide/using/getting-started.md#docker-or-local).
 
 ## Why
 

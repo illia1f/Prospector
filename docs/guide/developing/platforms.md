@@ -41,6 +41,7 @@ own pages and cursor.
 | The platform's MCP server and the cost policy of its tools | the platform has an MCP server | `tools/Prospector.AgentSetup/Servers/ServerCatalog.cs` and `.agents/permissions.json` |
 | A profile identifier | the platform is an identity host | `src/Prospector.Application/Platforms/<Name>/` |
 | A name and icon for the web viewer | you want more than a plain link icon | `src/Prospector.Web/Theme/PlatformStyle.cs` |
+| A reader of its connections export | the platform can export the list of people I am connected to | `src/Prospector.Application/Platforms/<Name>/` |
 
 A source that is not an identity host needs **no server code at all**.
 
@@ -63,8 +64,20 @@ A source that is not an identity host needs **no server code at all**.
 3. **Identity hosts only:** add a class implementing `IProfileIdentifier` in `Application/Platforms/<Name>/` and one
    registration line in `Application/DependencyInjection.cs`. `LinkedIn/LinkedInProfileIdentifier.cs` is the example.
    A source that is also an identity host must send profile URLs, so its keys come from this class.
-4. **Run setup again** ([Setup](setup.md)), so the agents get the new server, tool approvals and skill.
+4. **Run setup again** ([Getting started](../using/getting-started.md)), so the agents get the new server, tool approvals and skill.
 5. Search it: `/scout <who> --company <name> --source <name>`.
+
+## Connections export
+
+A platform that can export the list of people I am connected to gets a reader: a class in
+`Application/Platforms/<Name>/` that turns the exported file into one entry per connection (profile key, day of the
+connection, and the name, job and company the file gives), and one registration line in
+`Application/DependencyInjection.cs`. The viewer's **Import connections** uses it to mark people in my network as
+connected and to add the others: [Daily workflow](../using/daily-workflow.md#import-connections-from-linkedin).
+
+LinkedIn is the only platform with a reader so far (`LinkedIn/LinkedInConnectionsExport.cs`), and the dialog is written
+for it: it asks for that reader by name and its texts name LinkedIn. A second platform's reader also needs the dialog
+to choose between the two. Nothing is fetched: the file is one I downloaded myself.
 
 ## Deliberately missing
 

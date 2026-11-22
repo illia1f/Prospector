@@ -1,4 +1,4 @@
-# Docker mode (docs/guide/setup.md). Started by scripts/setup/; stop with scripts/teardown/
+# Docker mode (docs/guide/using/getting-started.md). Started by scripts/setup/; stop with scripts/teardown/
 # (plain `docker compose down` skips the MCP containers agents start with `docker compose run`).
 # A fixed project name keeps the volume name stable whatever folder the repository is cloned into.
 name: prospector

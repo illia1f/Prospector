@@ -14,7 +14,7 @@ Every discovered person gets one key of the form `platform:id`. If their profile
 identifies people (LinkedIn today), the key comes from that URL. If not, it's the source's own id for them. With
 neither, the page is refused.
 
-The exact rules are in [Platforms](../guide/platforms.md#how-a-person-gets-a-key).
+The exact rules are in [Platforms](../guide/developing/platforms.md#how-a-person-gets-a-key).
 
 ## Why
 

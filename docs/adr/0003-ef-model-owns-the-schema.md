@@ -19,7 +19,7 @@ from it.
 - Either app migrates the database when it starts, and takes a backup copy first.
 - A test fails when the model changed but no migration was added.
 
-The steps are in [Database](../guide/database.md#changing-the-schema).
+The steps are in [Database schema](../guide/developing/database-schema.md#changing-the-schema).
 
 ## Why
 

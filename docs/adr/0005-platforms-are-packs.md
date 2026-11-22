@@ -12,7 +12,7 @@ The first version had Clay and LinkedIn written straight into the domain, the us
 
 A platform is just a short name (`clay`, `linkedin`) that arrives as data. Everything specific to one platform lives
 in its pack: a skill, a setup entry, and, only if its profile URLs identify people, one small class. What's in a pack
-and how to add one is in [Platforms](../guide/platforms.md).
+and how to add one is in [Platforms](../guide/developing/platforms.md).
 
 The server keeps no list of known sources. Any valid name starts a search.
 

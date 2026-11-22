@@ -1,4 +1,4 @@
-# Web viewer UI
+# Viewer UI rules
 
 The viewer (`src/Prospector.Web`) uses MudBlazor and one theme. Follow these rules so every page looks like it belongs.
 
@@ -9,8 +9,10 @@ The viewer (`src/Prospector.Web`) uses MudBlazor and one theme. Follow these rul
 | Colours (light and dark), fonts, corner radius | `Theme/AppTheme.cs`: the only place colours are defined |
 | Colour and icon of each application status | `Theme/ApplicationStatusStyle.cs` |
 | Label, colour and icon of each outreach status | `Theme/OutreachStatusStyle.cs` |
-| Page title, subtitle, main action and filters (sticks under the app bar) | `Components/Shared/PageHeader.razor` |
-| Page size of every paged list | `Components/Shared/Paging.cs` |
+| Page title, subtitle, main action and filters | `Components/Shared/PageHeader.razor` |
+| Paging of every list: one page of items, and under it the pager with the page-size picker | `Components/Shared/PagedList.razor` (page sizes: `Paging.cs`; the size picked last: `PageSizeChoice.cs`) |
+| What scrolls: the page is as tall as the window and only the list scrolls | The page layout block in `wwwroot/app.css` |
+| Running a user action and reporting it in a snackbar, with an optional next-step button | `Services/UiActions.cs` |
 | "Nothing here yet" panels | `Components/Shared/EmptyState.razor` |
 | Other building blocks (score badge, status chip, prospect card, dialogs) | `Components/Shared/` |
 | One component's markup, C# and styles | `Name.razor`, `Name.razor.cs`, `Name.razor.css`, side by side in the same folder |
@@ -28,7 +30,8 @@ The viewer (`src/Prospector.Web`) uses MudBlazor and one theme. Follow these rul
    for things that float: menus, dialogs, tooltips.
 5. **Every page** starts with `<PageHeader>`, which renders the page's `h1`, and shows an `<EmptyState>` when it has
    nothing to list. Put the page's filters and view chips inside `<PageHeader>` so they stay in view while the list
-   scrolls. Lists are paged (`Paging.PageSize`), never endless: tables use `<MudTablePager>`, card lists `<MudPagination>`.
+   scrolls. Lists are paged, never endless: wrap the table or card list in `<PagedList>` and render the items it hands
+   you.
 6. **Styles for one component** go in its `.razor.css`. They reach only plain HTML elements written in that file; to style
    inside a MudBlazor component, wrap it in a plain element and use `::deep`.
 7. **Check both modes.** A first visit starts in the operating system's light or dark mode; the button in the top bar

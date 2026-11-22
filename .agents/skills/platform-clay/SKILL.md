@@ -7,7 +7,7 @@ description: Rules and reference for the Clay MCP server (people/company search,
 
 Source name for the `prospector` tools: `clay`. Pass it as `source`, spelled exactly like that.
 
-Connection: the `clay` server, Clay's hosted MCP over HTTP with OAuth, written into the agent configs by setup (`docs/guide/setup.md`). Harness guard: `.agents/permissions.json` enforces the cost tables below: the Free tools are on `allow`, every other tool on `ask`. Setup writes those lists into each agent's own config.
+Connection: the `clay` server, Clay's hosted MCP over HTTP with OAuth, written into the agent configs by setup (`docs/guide/developing/agent-config.md`). Harness guard: `.agents/permissions.json` enforces the cost tables below: the Free tools are on `allow`, every other tool on `ask`. Setup writes those lists into each agent's own config.
 When Clay adds or reclassifies a tool, update both the table here and the lists in `permissions.json`, then re-run setup so the agents follow; a tool on neither list asks first in Codex and falls back to the permission mode in Claude Code.
 
 ## Hard rules
@@ -44,7 +44,7 @@ When Clay adds or reclassifies a tool, update both the table here and the lists 
 Send each person's `profileUrl` (the LinkedIn URL as Clay returns it) and `externalId` (Clay's id for the person); each
 person needs at least one, and both is best. The server derives the dedupe key from them: the LinkedIn URL when there is
 one, so the same person found on another source is not a new prospect; otherwise `clay:<externalId>`
-(`docs/guide/platforms.md`).
+(`docs/guide/developing/platforms.md`).
 
 ## Tool reference
 Discovered 2026-11-18: 14 tools. The server publishes full input schemas at runtime (ToolSearch `+clay`); this section records only what the schemas don't: cost, paging, traps.

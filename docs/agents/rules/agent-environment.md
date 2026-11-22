@@ -12,7 +12,7 @@ Scope: the agent's own working setup (OS, shell, harness tools, permissions). Qu
 
 **Why:** a file tool call names one exact path, so Claude Code can check it without guessing and the user can see what it touches; reads inside the project never prompt. A shell command is checked as text: when Claude Code can't trace what it reads or writes (variables, substitutions, script blocks), it has to ask the user. Prefer the call whose target is unambiguous, so the user isn't asked.
 
-Setup deliberately leaves `permissions.blockReadsOutsideWorkingDirectories` off in `.claude/settings.json` (see [setup.md](../../guide/setup.md)): with it on, every untraceable shell command prompts in every permission mode, even when all its paths are inside the project. Don't turn it on.
+Setup deliberately leaves `permissions.blockReadsOutsideWorkingDirectories` off in `.claude/settings.json` (see [agent-config.md](../../guide/developing/agent-config.md)): with it on, every untraceable shell command prompts in every permission mode, even when all its paths are inside the project. Don't turn it on.
 
 **Rejected fix:** adding `~/.claude` as a working directory to silence the prompts. It doesn't stop prompts for untraceable commands, and it would make the user's settings, credentials, hooks, and other projects' transcripts readable and editable without prompts.
 
