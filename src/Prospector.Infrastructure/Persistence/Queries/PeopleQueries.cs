@@ -6,13 +6,9 @@ namespace Prospector.Infrastructure.Persistence.Queries;
 
 internal sealed class PeopleQueries(ProspectorDbContext db) : IPeopleQueries
 {
-    public async Task<IReadOnlyList<PersonSummary>> FindAsync(string? name, string? company, int limit, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<PersonSummary>> FindAsync(string? name, string? company, int? limit, CancellationToken cancellationToken)
     {
-        var people = db.People.AsNoTracking()
-            .Include(p => p.Company)
-            .Include(p => p.Profiles)
-            .Include(p => p.OutreachHistory)
-            .AsSplitQuery();
+        var people = WithDetails();
 
         // SQLite's LIKE is case-insensitive for ASCII.
         if (!string.IsNullOrWhiteSpace(name))
@@ -25,9 +21,32 @@ internal sealed class PeopleQueries(ProspectorDbContext db) : IPeopleQueries
             people = people.Where(p => p.Company != null && EF.Functions.Like(p.Company.Name, $"%{company.Trim()}%"));
         }
 
-        var found = await people.OrderBy(p => p.Name).Take(limit).ToListAsync(cancellationToken);
+        people = people.OrderBy(p => p.Name);
+        if (limit is { } most)
+        {
+            people = people.Take(most);
+        }
+
+        var found = await people.ToListAsync(cancellationToken);
         return found.Select(ToSummary).ToList();
     }
+
+    public async Task<IReadOnlyList<PersonSummary>> FindByOutreachAsync(
+        IReadOnlyCollection<OutreachStatus> statuses, CancellationToken cancellationToken)
+    {
+        var found = await WithDetails()
+            .Where(p => statuses.Contains(p.Outreach))
+            .OrderBy(p => p.Name)
+            .ToListAsync(cancellationToken);
+        return found.Select(ToSummary).ToList();
+    }
+
+    // People with everything a summary shows.
+    private IQueryable<Person> WithDetails() => db.People.AsNoTracking()
+        .Include(p => p.Company)
+        .Include(p => p.Profiles)
+        .Include(p => p.OutreachHistory)
+        .AsSplitQuery();
 
     private static PersonSummary ToSummary(Person p) => new(
         p.Id,

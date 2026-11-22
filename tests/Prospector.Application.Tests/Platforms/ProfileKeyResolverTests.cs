@@ -41,6 +41,25 @@ public sealed class ProfileKeyResolverTests
         error.Message.ShouldContain("external id", Case.Sensitive);
     }
 
+    [Theory]
+    [InlineData("https://www.linkedin.com/in/Jane/")]
+    [InlineData("linkedin.com/in/jane")]
+    public void Given_RecognisedUrl_When_TryIdentify_Then_GivesItsKey(string url) =>
+        (_resolver.TryIdentify(url)?.Value).ShouldBe("linkedin:jane");
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("  ")]
+    [InlineData("https://github.com/jane")]
+    public void Given_NoRecognisedUrl_When_TryIdentify_Then_ReturnsNull(string? url) =>
+        _resolver.TryIdentify(url).ShouldBeNull();
+
+    [Theory]
+    [InlineData("javascript://linkedin.com/in/jane")]
+    [InlineData("ftp://www.linkedin.com/in/jane")]
+    public void Given_ProfileUrlThatIsNotAWebLink_When_TryIdentify_Then_ReturnsNull(string url) =>
+        _resolver.TryIdentify(url).ShouldBeNull();
+
     #region Initialization
 
     private static readonly PlatformId Clay = PlatformId.From("clay");

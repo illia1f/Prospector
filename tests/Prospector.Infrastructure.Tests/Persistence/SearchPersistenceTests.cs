@@ -94,6 +94,49 @@ public sealed class SearchPersistenceTests
     }
 
     [Fact]
+    public async Task Given_KeyOfAPersonAndKeyOfAProspect_When_FindKnownAsync_Then_MatchesBoth()
+    {
+        await using var database = await SqliteDatabase.CreateAsync();
+        var ofPerson = ProfileKey.Create(LinkedIn, "person");
+        var ofProspect = ProfileKey.Create(LinkedIn, "prospect");
+        await using (var context = database.CreateContext())
+        {
+            var person = Person.Create("Jane", title: null, company: null, location: null, Now);
+            person.AddProfile(ofPerson, url: null, Now);
+            context.People.Add(person);
+            context.Prospects.Add(NewProspect("prospect"));
+            await context.SaveChangesAsync();
+        }
+
+        await using var lookupContext = database.CreateContext();
+        var found = await new ProfileKeyLookup(lookupContext).FindKnownAsync(
+            [ofPerson, ofProspect, ProfileKey.Create(LinkedIn, "unknown")],
+            CancellationToken.None);
+
+        found.ShouldBe([ofPerson, ofProspect], ignoreOrder: true);
+    }
+
+    // An import of my connections asks about every one of them at once, and LinkedIn allows a member 30,000.
+    [Fact]
+    public async Task Given_AsManyKeysAsTheLargestConnectionsList_When_FindKnownAsync_Then_StillFindsTheKnownOne()
+    {
+        const int LargestList = 30_000;
+        await using var database = await SqliteDatabase.CreateAsync();
+        await using (var context = database.CreateContext())
+        {
+            context.Prospects.Add(NewProspect($"member-{LargestList}"));
+            await context.SaveChangesAsync();
+        }
+
+        await using var lookupContext = database.CreateContext();
+        var found = await new ProfileKeyLookup(lookupContext).FindKnownAsync(
+            [.. Enumerable.Range(1, LargestList).Select(n => ProfileKey.Create(LinkedIn, $"member-{n}"))],
+            CancellationToken.None);
+
+        found.ShouldHaveSingleItem().ShouldBe(ProfileKey.Create(LinkedIn, $"member-{LargestList}"));
+    }
+
+    [Fact]
     public async Task Given_SnoozedProspects_When_ListTriageAsync_Then_IncludesThemOnlyAfterTheSnoozeEnds()
     {
         await using var database = await SqliteDatabase.CreateAsync();

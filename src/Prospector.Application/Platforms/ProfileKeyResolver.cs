@@ -14,7 +14,7 @@ public sealed class ProfileKeyResolver(IEnumerable<IProfileIdentifier> identifie
 
     public ProfileKey Resolve(PlatformId source, string? profileUrl, string? externalId)
     {
-        var identified = Identify(profileUrl);
+        var identified = TryIdentify(profileUrl);
         if (identified is not null)
         {
             return identified;
@@ -28,7 +28,10 @@ public sealed class ProfileKeyResolver(IEnumerable<IProfileIdentifier> identifie
         return ProfileKey.Create(source, externalId);
     }
 
-    private ProfileKey? Identify(string? profileUrl)
+    /// <summary>
+    /// The key of the profile this URL points to, or null when no platform recognises it as one of its profiles.
+    /// </summary>
+    public ProfileKey? TryIdentify(string? profileUrl)
     {
         var url = ParseUrl(profileUrl);
         return url is null
@@ -52,6 +55,9 @@ public sealed class ProfileKeyResolver(IEnumerable<IProfileIdentifier> identifie
             candidate = Uri.UriSchemeHttps + SchemeSeparator + candidate;
         }
 
-        return Uri.TryCreate(candidate, UriKind.Absolute, out var uri) ? uri : null;
+        return Uri.TryCreate(candidate, UriKind.Absolute, out var uri) && IsWebLink(uri) ? uri : null;
     }
+
+    // A profile URL is shown as a link, and "javascript://linkedin.com/in/jane" names LinkedIn's host too.
+    private static bool IsWebLink(Uri url) => url.Scheme == Uri.UriSchemeHttps || url.Scheme == Uri.UriSchemeHttp;
 }

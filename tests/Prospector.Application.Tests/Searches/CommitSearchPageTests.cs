@@ -128,14 +128,6 @@ public sealed class CommitSearchPageTests
         public void Add(Search search) => Added.Add(search);
     }
 
-    private sealed class FakeKnownProfiles : IProfileKeyLookup
-    {
-        public HashSet<ProfileKey> Keys { get; } = [];
-
-        public Task<IReadOnlySet<ProfileKey>> FindKnownAsync(IReadOnlyCollection<ProfileKey> keys, CancellationToken cancellationToken) =>
-            Task.FromResult<IReadOnlySet<ProfileKey>>(keys.Where(Keys.Contains).ToHashSet());
-    }
-
     private sealed class FakeProspects : IProspectRepository
     {
         public List<Prospect> Added { get; } = [];

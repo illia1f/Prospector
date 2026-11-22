@@ -22,6 +22,9 @@ public static class DependencyInjection
         services.AddSingleton<IProfileIdentifier, LinkedInProfileIdentifier>();
         services.AddSingleton<ProfileKeyResolver>();
 
+        // One line per platform that can export a list of my connections.
+        services.AddSingleton<LinkedInConnectionsExport>();
+
         services.AddScoped<GetSearchState>();
         services.AddScoped<CommitSearchPage>();
 
@@ -33,7 +36,10 @@ public static class DependencyInjection
         services.AddScoped<SnoozeProspect>();
 
         services.AddScoped<FindPeople>();
+        services.AddScoped<BrowsePeople>();
         services.AddScoped<ChangeOutreachStatus>();
+        services.AddScoped<FindNewConnections>();
+        services.AddScoped<ConfirmConnections>();
 
         services.AddScoped<ListJobApplications>();
         services.AddScoped<TrackJob>();
