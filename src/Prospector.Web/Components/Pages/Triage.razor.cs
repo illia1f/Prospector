@@ -3,6 +3,7 @@ using Prospector.Application.Common;
 using Prospector.Application.Prospects;
 using Prospector.Domain.People;
 using Prospector.Domain.Prospects;
+using Prospector.Web.Formatting;
 using Prospector.Web.Services;
 using Prospector.Web.Theme;
 
@@ -33,9 +34,12 @@ public sealed partial class Triage
     private string? Subtitle => _prospects switch
     {
         null or [] => null,
-        [_] => "1 person waiting for your decision",
-        _ => $"{_prospects.Count} people waiting for your decision, best matches first",
+        [_] => $"1 person waiting for your decision{NewTodayNote}",
+        _ => $"{_prospects.Count} people waiting for your decision, best matches first{NewTodayNote}",
     };
+
+    private string NewTodayNote =>
+        TodayCount.FormatNote((_prospects ?? []).Count(p => RelativeTime.IsToday(p.DiscoveredAt, _now)), "new");
 
     private IReadOnlyList<ProspectSummary> Visible => string.IsNullOrWhiteSpace(_filter)
         ? _prospects ?? []

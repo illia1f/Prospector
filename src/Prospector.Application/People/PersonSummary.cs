@@ -10,4 +10,5 @@ public sealed record PersonSummary(
     string? Location,
     IReadOnlyList<ProfileSummary> Profiles,
     OutreachStatus Outreach,
-    DateTimeOffset OutreachChangedAt);
+    DateTimeOffset OutreachChangedAt,
+    DateTimeOffset CreatedAt);

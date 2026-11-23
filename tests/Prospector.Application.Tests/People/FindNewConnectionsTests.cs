@@ -171,7 +171,8 @@ public sealed class FindNewConnectionsTests
         Location: null,
         [.. profileKeys.Select(key => new ProfileSummary(key, ProfileKey.Parse(key).Platform.Value, Url: null))],
         outreach,
-        Now);
+        OutreachChangedAt: Now,
+        CreatedAt: Now);
 
     // A fake, not a substitute: it applies the status filter it is given, so asking for the wrong statuses shows.
     private sealed class FakePeople(IReadOnlyList<PersonSummary> network) : IPeopleQueries

@@ -3,6 +3,7 @@ using MudBlazor;
 using Prospector.Application.People;
 using Prospector.Domain.People;
 using Prospector.Web.Components.Shared;
+using Prospector.Web.Formatting;
 using Prospector.Web.Services;
 
 namespace Prospector.Web.Components.Pages;
@@ -39,9 +40,12 @@ public sealed partial class People : IDisposable
     {
         null => null,
         _ when IsFiltered => $"{_people.Count} matching",
-        [_] => "1 person in your network",
-        _ => $"{_people.Count} people in your network",
+        [_] => $"1 person in your network{AddedTodayNote}",
+        _ => $"{_people.Count} people in your network{AddedTodayNote}",
     };
+
+    private string AddedTodayNote =>
+        TodayCount.FormatNote((_people ?? []).Count(p => RelativeTime.IsToday(p.CreatedAt, _now)), "added");
 
     protected override Task OnInitializedAsync() => SearchAsync();
 

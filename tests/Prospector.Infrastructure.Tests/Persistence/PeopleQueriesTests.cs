@@ -102,6 +102,20 @@ public sealed class PeopleQueriesTests
         found.ShouldHaveSingleItem().Name.ShouldBe("Ann Lee");
     }
 
+    [Fact]
+    public async Task Given_PersonContactedAfterTheyWereAdded_When_FindAsync_Then_GivesWhenTheyWereAdded()
+    {
+        await using var database = await SqliteDatabase.CreateAsync();
+        var ann = Person.Create("Ann", title: null, company: null, location: null, Now);
+        ann.ChangeOutreach(OutreachStatus.RequestSent, Now.AddDays(2));
+        await SaveAsync(database, ann);
+        await using var context = database.CreateContext();
+
+        var found = await new PeopleQueries(context).FindAsync(name: null, company: null, limit: null, CancellationToken.None);
+
+        found.ShouldHaveSingleItem().CreatedAt.ShouldBe(Now);
+    }
+
     #region Initialization
 
     private static readonly DateTimeOffset Now = new(2026, 11, 21, 12, 0, 0, TimeSpan.Zero);

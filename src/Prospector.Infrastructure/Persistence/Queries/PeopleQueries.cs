@@ -56,5 +56,6 @@ internal sealed class PeopleQueries(ProspectorDbContext db) : IPeopleQueries
         p.Location,
         p.Profiles.Select(profile => new ProfileSummary(profile.Key.Value, profile.Key.Platform.Value, profile.Url)).ToList(),
         p.Outreach,
-        p.OutreachChangedAt);
+        p.OutreachChangedAt,
+        p.CreatedAt);
 }

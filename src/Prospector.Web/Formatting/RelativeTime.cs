@@ -11,10 +11,14 @@ internal static class RelativeTime
 
     public static string FormatSince(DateTimeOffset moment, DateTimeOffset now)
     {
-        var days = (now.ToLocalTime().Date - moment.ToLocalTime().Date).Days;
+        if (IsToday(moment, now))
+        {
+            return "today";
+        }
+
+        var days = GetDaysSince(moment, now);
         return days switch
         {
-            <= 0 => "today",
             1 => "yesterday",
             < 7 => $"{days} days ago",
             < 14 => "1 week ago",
@@ -23,6 +27,8 @@ internal static class RelativeTime
         };
     }
 
+    public static bool IsToday(DateTimeOffset moment, DateTimeOffset now) => GetDaysSince(moment, now) <= 0;
+
     public static string FormatDate(DateTimeOffset moment) =>
         moment.ToLocalTime().ToString(DateFormat, CultureInfo.CurrentCulture);
 
@@ -30,4 +36,7 @@ internal static class RelativeTime
     /// A day that has no time of day, written like every other date.
     /// </summary>
     public static string FormatDate(DateOnly day) => day.ToString(DateFormat, CultureInfo.CurrentCulture);
+
+    private static int GetDaysSince(DateTimeOffset moment, DateTimeOffset now) =>
+        (now.ToLocalTime().Date - moment.ToLocalTime().Date).Days;
 }
