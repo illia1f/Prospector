@@ -204,11 +204,22 @@ write_claude_md() {
   fi
 }
 
+# The scout rubric is personal, so git ignores it and only its template is committed.
+# Created only when missing: the copy is then filled in by hand.
+copy_scout_rubric() {
+  rubrics=.agents/skills/scout/rubrics
+  if [ ! -e "$rubrics/default.md" ]; then
+    cp "$rubrics/default.example.md" "$rubrics/default.md"
+    printf '  wrote %s/default.md from default.example.md: fill in its TODO(you) lines before /scout\n' "$rubrics"
+  fi
+}
+
 # .agents/skills and .agents/permissions.json are committed. .agents/mcp.json is written on every run, for the chosen mode; the agent-specific
 # files only for installed agents.
 write_agent_configs() {
   step "Writing agent configs ($mode mode)"
   write_config agents .agents/mcp.json
+  copy_scout_rubric
 
   if uses_agent claude; then
     write_config claude .mcp.json

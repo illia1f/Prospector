@@ -40,7 +40,9 @@ Docker and an MCP server on the host (or the other way round) could corrupt the 
 3. Writes the config of each agent it finds installed: MCP servers, tool approvals and skills. Install an agent later
    and re-run setup. Which file is written when, and where to change what goes into it:
    [Agent config](../developing/agent-config.md).
-4. Starts the viewer and prints how to connect your agents.
+4. Creates your scout rubric from its template when you have none. It says who `/scout` looks for, so fill it in
+   before the first search: [Daily workflow](daily-workflow.md#1-find-people).
+5. Starts the viewer and prints how to connect your agents.
 
 ## Connecting your agents
 

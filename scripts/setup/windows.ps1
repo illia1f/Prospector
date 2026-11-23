@@ -212,11 +212,23 @@ function Write-ClaudeMd {
     }
 }
 
+# The scout rubric is personal, so git ignores it and only its template is committed.
+# Created only when missing: the copy is then filled in by hand.
+function Copy-ScoutRubric {
+    $folder = Join-Path $RepoRoot '.agents\skills\scout\rubrics'
+    $rubric = Join-Path $folder 'default.md'
+    if (-not (Test-Path $rubric)) {
+        Copy-Item (Join-Path $folder 'default.example.md') $rubric
+        Write-Host '  wrote .agents\skills\scout\rubrics\default.md from default.example.md: fill in its TODO(you) lines before /scout'
+    }
+}
+
 # .agents\skills and .agents\permissions.json are committed. .agents\mcp.json is written on every run, for the chosen mode; the agent-specific
 # files only for installed agents.
 function Write-AgentConfigs {
     Write-Step "Writing agent configs ($Mode mode)"
     Write-AgentConfig 'agents' '.agents\mcp.json'
+    Copy-ScoutRubric
 
     if (Test-Agent 'claude') {
         Write-AgentConfig 'claude' '.mcp.json'

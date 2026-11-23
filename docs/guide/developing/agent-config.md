@@ -17,6 +17,7 @@ exposes. An agent that isn't installed gets nothing; install it later and re-run
 | `.claude/skills/<name>/SKILL.md` | Claude Code is installed | The skill's frontmatter plus an `@` reference to `.agents/skills/<name>/SKILL.md`, one per skill |
 | `CLAUDE.md` | Claude Code is installed and the file is missing | `@AGENTS.md`, so Claude Code loads the repository rules |
 | `.codex/config.toml` | Codex is installed | The same two servers, plus the tool approvals from `.agents/permissions.json` in Codex's terms |
+| `.agents/skills/scout/rubrics/default.md` | the file is missing | A copy of `default.example.md`: [the scout rubric](#the-scout-rubric), yours to fill in |
 
 The MCP configs and `.claude/settings.json` come from `tools/Prospector.AgentSetup`. Claude Code reads MCP servers only from `.mcp.json` in the
 repository root, so that file can't move into `.claude/`.
@@ -57,6 +58,12 @@ Claude Code v2.1.277+ reads `AGENTS.md` by itself, but only while no `CLAUDE.md`
 exists, so creating a personal `CLAUDE.local.md` would silently stop it. The `@AGENTS.md` import works in every
 version and alongside a `CLAUDE.local.md`. Setup never overwrites an existing `CLAUDE.md`; it warns if the file doesn't
 import `AGENTS.md`.
+
+### The scout rubric
+
+`.agents/skills/scout/rubrics/default.md` says who `/scout` looks for and how it scores them. That is personal, so git
+ignores every file in `rubrics/` except the template, `default.example.md`. Setup copies the template to `default.md`
+once and never overwrites it. Fill in the lines marked `TODO(you)`: `/scout` stops while one is left.
 
 ### `.agents/mcp.json`
 

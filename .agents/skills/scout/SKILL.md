@@ -34,6 +34,11 @@ Don't redo any of that here.
 The rubric is `.agents/skills/scout/rubrics/<name>.md`, where `<name>` is `--rubric`, default `default`. It is mine: who I
 want to reach, how to score them, and what a search defaults to. This skill holds none of that; read it from the rubric.
 
+Rubrics are personal, so git ignores them; the committed template is `rubrics/default.example.md`. Before step 1:
+- The rubric file is missing: stop. Tell me to run setup, which copies the template to `default.md`, or to copy the
+  template myself for another name.
+- It still has a `TODO(you)` line: stop and list those lines for me to fill in.
+
 ## Steps
 1. **Parse** the request into structured filters (source skill → "Building a search"). Show me the filters and the slice
    you will run. If the company or titles are ambiguous, ask once.

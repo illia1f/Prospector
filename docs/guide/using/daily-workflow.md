@@ -25,6 +25,8 @@ already know at that company, then fetches one page at a time, saves it and scor
   suggests others to try.
 - The rubric decides what a good match is, and what a search uses for a filter I leave out (its "Search defaults").
   Edit `.agents/skills/scout/rubrics/default.md` to change either.
+- The rubric is personal, so git ignores it. Setup creates it from `default.example.md`, and `/scout` stops until
+  every line marked `TODO(you)` is filled in. For another rubric, copy the template to `rubrics/<name>.md`.
 - Agents never contact anyone, and can't accept anybody into my network.
 
 The steps the agent follows are in `.agents/skills/scout/SKILL.md`.

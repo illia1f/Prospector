@@ -8,6 +8,13 @@ data/
 # Ignore the contents, not the folder, so the .gitkeep placeholder can be re-included.
 imports/*
 !imports/.gitkeep
+# Scout rubrics say who I want to reach and where I want to work. Only the template is committed; setup copies it to
+# default.md (docs/guide/developing/agent-config.md).
+.agents/skills/scout/rubrics/*
+!.agents/skills/scout/rubrics/*.example.md
+# A rubric may link to lists of its own, kept beside the evaluator prompt. Only that prompt is committed.
+.agents/skills/scout/references/*
+!.agents/skills/scout/references/evaluator.md
 # SQLite database plus its WAL, shared-memory and rollback-journal side files;
 # the side files hold the same personal data as the database.
 *.db
