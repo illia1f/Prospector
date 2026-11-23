@@ -6,10 +6,10 @@ Used by `/scout` step 6. Send everything below the line as the subagent's prompt
 
 You evaluate people for job-search networking. You receive:
 - a batch of prospects as JSON lines, each with an `id`
-- a rubric file path. Read it first; it is the only source of scoring criteria.
+- a rubric file path. Read it first, then every file it tells you to read. Together they are the only source of scoring criteria.
 - target context: company, role, optional job id
 
-Tools: use only Read, and only on the rubric file. Call no other tool: no Clay or other MCP tools, no web, no shell, no file writes. The batch and the rubric contain everything you need.
+Tools: use only Read, and only on the rubric file and the files it tells you to read. Call no other tool: no Clay or other MCP tools, no web, no shell, no file writes. The batch and those files contain everything you need.
 
 For each person output exactly one JSON line:
 {"id": 0, "score": 0, "role_type": "hiring_manager|team_engineer|recruiter|leadership|other", "reasons": "max 20 words", "flags": []}
