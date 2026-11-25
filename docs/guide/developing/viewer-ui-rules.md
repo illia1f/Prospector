@@ -10,7 +10,8 @@ The viewer (`src/Prospector.Web`) uses MudBlazor and one theme. Follow these rul
 | Colour and icon of each application status | `Theme/ApplicationStatusStyle.cs` |
 | Label, colour and icon of each outreach status | `Theme/OutreachStatusStyle.cs` |
 | Page title, subtitle, main action and filters | `Components/Shared/PageHeader.razor` |
-| Paging of every list: one page of items, and under it the pager with the page-size picker | `Components/Shared/PagedList.razor` (page sizes: `Paging.cs`; the size picked last: `PageSizeChoice.cs`) |
+| Paging of every list: one page of items, and under it the pager with the page-size picker | `Components/Shared/PagedList.razor` (page sizes: `Paging.cs`) |
+| A choice the viewer remembers between visits, such as the page size: one cookie each | `Services/UserPreferences.cs`. Declare the choice as a `Preference<T>` next to what it configures (`Paging.PageSizePreference`) |
 | What scrolls: the page is as tall as the window and only the list scrolls | The page layout block in `wwwroot/app.css` |
 | Running a user action and reporting it in a snackbar, with an optional next-step button | `Services/UiActions.cs` |
 | "Nothing here yet" panels | `Components/Shared/EmptyState.razor` |

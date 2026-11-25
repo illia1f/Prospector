@@ -1,7 +1,6 @@
 using Prospector.Application;
 using Prospector.Infrastructure;
 using Prospector.Web.Components;
-using Prospector.Web.Components.Shared;
 using Prospector.Web.Services;
 using MudBlazor;
 using MudBlazor.Services;
@@ -25,7 +24,7 @@ builder.Services.AddMudServices(options =>
 });
 builder.Services.AddApplication().AddInfrastructure(builder.Configuration);
 builder.Services.AddScoped<UiActions>();
-builder.Services.AddScoped<PageSizeChoice>();
+builder.Services.AddScoped<UserPreferences>();
 
 var app = builder.Build();
 await app.Services.InitializeDatabaseAsync();

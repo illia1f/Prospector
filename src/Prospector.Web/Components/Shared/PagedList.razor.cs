@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Components;
 using Microsoft.JSInterop;
+using Prospector.Web.Services;
 
 namespace Prospector.Web.Components.Shared;
 
@@ -34,9 +35,9 @@ public sealed partial class PagedList<TItem>
     private IJSRuntime Js { get; set; } = null!;
 
     [Inject]
-    private PageSizeChoice PageSizeChoice { get; set; } = null!;
+    private UserPreferences Preferences { get; set; } = null!;
 
-    private int PageSize => PageSizeChoice.Value;
+    private int PageSize { get; set; }
 
     private int PageCount => Paging.CountPages(Items.Count, PageSize);
 
@@ -51,17 +52,21 @@ public sealed partial class PagedList<TItem>
         ? $"{Items.Count} total"
         : $"{FirstIndex + 1}–{Math.Min(FirstIndex + PageSize, Items.Count)} of {Items.Count}";
 
+    protected override void OnInitialized() => PageSize = Preferences.Get(Paging.PageSizePreference);
+
     // The list can shrink under the page I am on (a decision, a filter). Whoever bound Page then hears which page is
     // shown: otherwise a list that grows back later would jump to the page that had gone.
     protected override Task OnParametersSetAsync() =>
         Page == CurrentPage ? Task.CompletedTask : PageChanged.InvokeAsync(CurrentPage);
 
     // Stay on the item that was first on the page, whichever page it lands on.
-    private Task ChangePageSizeAsync(int pageSize)
+    // Saving waits for the browser, so it comes last: the list is redrawn once, with the new size and page together.
+    private async Task ChangePageSizeAsync(int pageSize)
     {
         var firstIndex = FirstIndex;
-        PageSizeChoice.Value = pageSize;
-        return PageChanged.InvokeAsync(firstIndex / pageSize + 1);
+        PageSize = pageSize;
+        await PageChanged.InvokeAsync(firstIndex / pageSize + 1);
+        await Preferences.SetAsync(Paging.PageSizePreference, pageSize);
     }
 
     // On a window too short to pin the pager, the whole page scrolls and the pager sits under the list:

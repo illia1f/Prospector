@@ -1,3 +1,5 @@
+using Prospector.Web.Services;
+
 namespace Prospector.Web.Components.Shared;
 
 /// <summary>
@@ -15,6 +17,11 @@ internal static class Paging
     /// The sizes the pager offers.
     /// </summary>
     public static readonly int[] PageSizeOptions = [PageSize, 25, 50];
+
+    /// <summary>
+    /// The size I picked last, remembered between visits. A saved size the pager no longer offers counts as none.
+    /// </summary>
+    public static readonly Preference<int> PageSizePreference = new("page-size", PageSize, size => PageSizeOptions.Contains(size));
 
     /// <summary>
     /// Number of pages for <paramref name="itemCount"/> items at <paramref name="pageSize"/> a page; at least 1, so an
