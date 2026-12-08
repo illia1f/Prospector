@@ -20,6 +20,7 @@
     <Project Path="tests/Prospector.Domain.Tests/Prospector.Domain.Tests.csproj" />
     <Project Path="tests/Prospector.Application.Tests/Prospector.Application.Tests.csproj" />
     <Project Path="tests/Prospector.Infrastructure.Tests/Prospector.Infrastructure.Tests.csproj" />
+    <Project Path="tests/Prospector.Mcp.Tests/Prospector.Mcp.Tests.csproj" />
     <Project Path="tests/Prospector.AgentSetup.Tests/Prospector.AgentSetup.Tests.csproj" />
   </Folder>
 </Solution>

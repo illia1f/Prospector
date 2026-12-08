@@ -16,11 +16,26 @@ exposes. An agent that isn't installed gets nothing; install it later and re-run
 | `.claude/settings.json` | Claude Code is installed | The tool approvals from `.agents/permissions.json`, plus the sandbox, the block on writes outside the repository, and the approval of the two `.mcp.json` servers |
 | `.claude/skills/<name>/SKILL.md` | Claude Code is installed | The skill's frontmatter plus an `@` reference to `.agents/skills/<name>/SKILL.md`, one per skill |
 | `CLAUDE.md` | Claude Code is installed and the file is missing | `@AGENTS.md`, so Claude Code loads the repository rules |
-| `.codex/config.toml` | Codex is installed | The same two servers, plus the tool approvals from `.agents/permissions.json` in Codex's terms |
+| `.codex/config.toml` | Codex is installed | `prospector` and `clay`, plus the tool approvals from `.agents/permissions.json` in Codex's terms |
 | `.agents/skills/scout/rubrics/default.md` | the file is missing | A copy of `default.example.md`: [the scout rubric](#the-scout-rubric), yours to fill in |
 
 The MCP configs and `.claude/settings.json` come from `tools/Prospector.AgentSetup`. Claude Code reads MCP servers only from `.mcp.json` in the
 repository root, so that file can't move into `.claude/`.
+
+Each host MCP publish goes into a new subdirectory of `publish/mcp/`. Setup points the generated configs to the new
+copy and keeps earlier copies available to running agents.
+
+The Codex config can launch `Prospector.Mcp --clay-bridge` on the host in both run modes. Setup selects the direct
+hosted Clay connection when Docker mode lacks the required host .NET SDK or the Linux credential-store check fails.
+The bridge uses the [C# MCP SDK](https://github.com/modelcontextprotocol/csharp-sdk) for stdio on the Codex side and
+Streamable HTTP with OAuth on the Clay side. The browser callback uses loopback. Windows protects registration and
+refresh credentials with ASP.NET Core Data Protection and DPAPI. macOS stores them in Keychain. Linux stores them
+in the login keyring and requires libsecret, a reachable Secret Service, and an unlocked default keyring. The bridge
+imports older Unix credentials into the system store and removes the old token files after the import succeeds.
+
+After an upstream session expires, the next request opens a fresh Clay session on the existing stdio connection.
+If a tool call was interrupted, check its outcome before retrying explicitly because it may have spent credits.
+See [getting started](../using/getting-started.md) for signing in.
 
 ## Changing what it writes
 

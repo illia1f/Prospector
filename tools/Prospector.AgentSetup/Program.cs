@@ -16,7 +16,8 @@ if (!SetupArguments.TryParse(args, out var arguments, out var error))
     return 2;
 }
 
-var servers = ServerCatalog.GetServers(arguments.Mode, arguments.Repo);
+var servers = ServerCatalog.GetServers(
+    arguments.Mode, arguments.Repo, arguments.Target, arguments.UseHostedClay, arguments.McpDirectory);
 
 // .agents/mcp.json uses the same mcpServers shape as Claude Code's .mcp.json.
 if (arguments.Target is ConfigTarget.Claude or ConfigTarget.Agents)

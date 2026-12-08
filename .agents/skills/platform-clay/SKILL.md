@@ -7,7 +7,7 @@ description: Rules and reference for the Clay MCP server (people/company search,
 
 Source name for the `prospector` tools: `clay`. Pass it as `source`, spelled exactly like that.
 
-Connection: the `clay` server, Clay's hosted MCP over HTTP with OAuth, written into the agent configs by setup (`docs/guide/developing/agent-config.md`). Harness guard: `.agents/permissions.json` enforces the cost tables below: the Free tools are on `allow`, every other tool on `ask`. Setup writes those lists into each agent's own config.
+Setup configures the `clay` server for each agent. See `docs/guide/developing/agent-config.md` for the transports. Harness guard: `.agents/permissions.json` enforces the cost tables below: the Free tools are on `allow`, every other tool on `ask`. Setup writes those lists into each agent's own config.
 When Clay adds or reclassifies a tool, update both the table here and the lists in `permissions.json`, then re-run setup so the agents follow; a tool on neither list asks first in Codex and falls back to the permission mode in Claude Code.
 
 ## Hard rules

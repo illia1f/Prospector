@@ -15,8 +15,9 @@ platform means adding files, not editing the domain.
 
 A platform can be both. Clay is a source that returns LinkedIn URLs, so it is a source and LinkedIn is the identity host.
 
-The Prospector MCP server never calls a platform. Agents search a platform through that platform's own MCP server
-and save what they find through the `prospector` tools, naming the platform in the `source` parameter.
+Agents search through the platform's MCP server and save what they find through the `prospector` tools, naming
+the platform in the `source` parameter. The `prospector` tools operate on Prospector's own data. For Clay, Codex
+launches `clay` as a separate server process using the same executable. See [Agent config](agent-config.md) for its wiring.
 
 ## How a person gets a key
 
@@ -43,7 +44,9 @@ own pages and cursor.
 | A name and icon for the web viewer | you want more than a plain link icon | `src/Prospector.Web/Theme/PlatformStyle.cs` |
 | A reader of its connections export | the platform can export the list of people I am connected to | `src/Prospector.Application/Platforms/<Name>/` |
 
-A source that is not an identity host needs **no server code at all**.
+A source can use its own MCP server directly. A host-specific transport adapter, such as the Clay bridge for Codex,
+lives at the MCP boundary. See [ADR 0004](../../adr/0004-mcp-server-only-stores.md) for the bridge's executable boundary.
+The platform's role as an identity host determines whether it needs a profile identifier.
 
 ## Adding a platform
 
@@ -81,6 +84,5 @@ to choose between the two. Nothing is fetched: the file is one I downloaded myse
 
 ## Deliberately missing
 
-- **No list of allowed sources.** Any valid name starts a search, so a new source needs no code. The skill states the
+- **No list of allowed sources.** Any valid name starts a search. The skill states the
   name once, which is what keeps it spelled the same way every time.
-- **No connectors inside the server.** Fetching stays with the agents and the platforms' own MCP servers.

@@ -1,9 +1,20 @@
 using Prospector.Application;
 using Prospector.Infrastructure;
+using Prospector.Mcp.Clay;
 using Prospector.Mcp.Tools;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+
+if (args is ["--clay-bridge", var endpoint])
+{
+    return await ClayBridge.RunAsync(new Uri(endpoint));
+}
+
+if (args is ["--check-clay-credential-store"])
+{
+    return OperatingSystem.IsLinux() && ClayLinuxSecretService.HasUnlockedDefaultCollection() ? 0 : 1;
+}
 
 // Content root = the app folder (for appsettings.json): Claude Code starts this server from the repository root.
 var builder = Host.CreateApplicationBuilder(new HostApplicationBuilderSettings
@@ -30,3 +41,4 @@ builder.Services
 var host = builder.Build();
 await host.Services.InitializeDatabaseAsync();
 await host.RunAsync();
+return 0;

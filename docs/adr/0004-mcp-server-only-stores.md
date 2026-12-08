@@ -11,8 +11,13 @@ Prospector server, or it can be the agent.
 ## Decision
 
 The agent does it. An agent searches a platform through that platform's own MCP server, then saves what it found
-through the `prospector` tools. The Prospector server only reads and writes the local database. It has no HTTP
+through the `prospector` tools. The `prospector` process only reads and writes the local database. It has no HTTP
 clients, no API keys and no connectors.
+
+The Codex Clay bridge is an explicit exception to the executable boundary. The `clay` entry launches the same
+published binary with `--clay-bridge` in a separate process. That invocation forwards requests to Clay's hosted
+MCP server and owns the OAuth flow and credential cache. Codex applies the `clay` tool approvals before calling
+the bridge. The local database belongs to the `prospector` invocation.
 
 ## Why
 

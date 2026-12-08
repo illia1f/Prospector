@@ -1,4 +1,5 @@
 using Prospector.AgentSetup.Codex;
+using Prospector.AgentSetup.CommandLine;
 using Prospector.AgentSetup.Permissions;
 using Prospector.AgentSetup.Servers;
 
@@ -6,6 +7,41 @@ namespace Prospector.AgentSetup.Tests.Codex;
 
 public sealed class CodexConfigWriterTests
 {
+    [Theory]
+    [InlineData("docker")]
+    [InlineData("local")]
+    public void Given_SetupPublishDirectory_When_Write_Then_LaunchesTheNewClayBridge(string mode)
+    {
+        SetupArguments.TryParse(
+            ["codex", "--mode", mode, "--repo", "D:/My Projects/Prospector", "--mcp-dir", "publish/mcp/run-123"],
+            out var arguments, out _).ShouldBeTrue();
+
+        var servers = ServerCatalog.GetServers(
+            arguments.Mode, arguments.Repo, arguments.Target, arguments.UseHostedClay, arguments.McpDirectory);
+        var toml = CodexConfigWriter.Write(servers, AgentPermissions.None);
+
+        toml.ShouldContain(
+            "args = [\"D:/My Projects/Prospector/publish/mcp/run-123/Prospector.Mcp.dll\", \"--clay-bridge\",",
+            Case.Sensitive);
+    }
+
+    [Theory]
+    [InlineData("docker")]
+    [InlineData("local")]
+    public void Given_HostedClayAndPublishDirectory_When_Write_Then_ConfiguresHostedClay(string mode)
+    {
+        SetupArguments.TryParse(
+            ["codex", "--mode", mode, "--repo", "/repo", "--hosted-clay", "--mcp-dir", "publish/mcp/run-123"],
+            out var arguments, out _).ShouldBeTrue();
+
+        var servers = ServerCatalog.GetServers(
+            arguments.Mode, arguments.Repo, arguments.Target, arguments.UseHostedClay, arguments.McpDirectory);
+        var toml = CodexConfigWriter.Write(servers, new AgentPermissions([], [], []));
+
+        arguments.McpDirectory.ShouldBe("publish/mcp/run-123");
+        toml.ShouldContain("[mcp_servers.clay]\nurl = \"https://api.clay.com/v3/mcp\"\n", Case.Sensitive);
+    }
+
     [Fact]
     public void Given_ToolRulesOnEveryList_When_Write_Then_MirrorsAgentPermissionsAsCodexApprovals()
     {
@@ -27,7 +63,10 @@ public sealed class CodexConfigWriterTests
             default_tools_approval_mode = "prompt"
 
             [mcp_servers.clay]
-            url = "https://api.clay.com/v3/mcp"
+            command = "dotnet"
+            args = ["/home/me/Prospector/publish/mcp/Prospector.Mcp.dll", "--clay-bridge", "https://api.clay.com/v3/mcp"]
+            env_vars = ["DISPLAY", "WAYLAND_DISPLAY", "XAUTHORITY", "XDG_RUNTIME_DIR", "DBUS_SESSION_BUS_ADDRESS"]
+            startup_timeout_sec = 150
             default_tools_approval_mode = "prompt"
             disabled_tools = ["add-contact-data-points"]
 
@@ -49,7 +88,7 @@ public sealed class CodexConfigWriterTests
         var toml = CodexConfigWriter.Write(LocalServers, new AgentPermissions(["mcp__prospector"], [], ["mcp__clay"]));
 
         toml.ShouldContain("[mcp_servers.prospector]\ncommand = \"dotnet\"\nargs = [\"/home/me/Prospector/publish/mcp/Prospector.Mcp.dll\"]\ndefault_tools_approval_mode = \"approve\"\n", Case.Sensitive);
-        toml.ShouldContain("[mcp_servers.clay]\nurl = \"https://api.clay.com/v3/mcp\"\nenabled = false\n", Case.Sensitive);
+        toml.ShouldContain("startup_timeout_sec = 150\nenabled = false\n", Case.Sensitive);
     }
 
     [Fact]
@@ -64,7 +103,7 @@ public sealed class CodexConfigWriterTests
     #region Initialization
 
     private static readonly IReadOnlyList<McpServer> LocalServers =
-        ServerCatalog.GetServers(RunMode.Local, RepoRoot.TryParse("/home/me/Prospector")!);
+        ServerCatalog.GetServers(RunMode.Local, RepoRoot.TryParse("/home/me/Prospector")!, ConfigTarget.Codex);
 
     #endregion
 }

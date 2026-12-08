@@ -5,6 +5,9 @@ Spins up Prospector: checks prerequisites, builds, writes MCP configs and skill 
 .DESCRIPTION
 Docs: docs/guide/using/getting-started.md. Works with Windows PowerShell 5.1 and PowerShell 7.
 
+.PARAMETER HostedClay
+Connects Codex directly to hosted Clay in either run mode.
+
 .EXAMPLE
 scripts\setup\windows.cmd docker
 The usual entry point: the wrapper runs this script with -ExecutionPolicy Bypass for that one run.
@@ -13,7 +16,9 @@ The usual entry point: the wrapper runs this script with -ExecutionPolicy Bypass
 param(
     [Parameter(Position = 0)]
     [ValidateSet('docker', 'local', '')]
-    [string]$Mode = ''
+    [string]$Mode = '',
+
+    [switch]$HostedClay
 )
 
 $ErrorActionPreference = 'Stop'
@@ -61,7 +66,7 @@ function Select-Mode {
     switch ($answer) {
         { $_ -in '1', 'docker' } { return 'docker' }
         { $_ -in '2', 'local' } { return 'local' }
-        default { throw 'Usage: scripts\setup\windows.cmd [docker|local]' }
+        default { throw 'Usage: scripts\setup\windows.cmd [docker|local] [-HostedClay]' }
     }
 }
 
@@ -106,15 +111,28 @@ function Invoke-Build {
     }
     else {
         Write-Step 'Publishing the MCP server and the config generator'
-        dotnet publish src/Prospector.Mcp -c Release -o publish/mcp
-        Assert-Native 'Publishing the MCP server failed. If an agent is running it, close the agent (Windows locks publish\mcp) and run setup again.'
+        Publish-HostMcp
         dotnet publish tools/Prospector.AgentSetup -c Release -o publish/setup
         Assert-Native 'Publishing the config generator failed (output above).'
     }
 }
 
+# Running agents can hold the DLLs open. Point new configs to a fresh copy after publish succeeds.
+function Publish-HostMcp {
+    $directory = "publish/mcp/$([Guid]::NewGuid().ToString('N'))"
+    try {
+        dotnet publish src/Prospector.Mcp -c Release -o $directory
+        Assert-Native 'Publishing the host MCP server failed (output above).'
+    }
+    catch {
+        Remove-Item -Recurse -Force -ErrorAction SilentlyContinue $directory
+        throw
+    }
+    $script:McpDirectory = $directory
+}
+
 # Returns one config; the claude-settings and codex configs read the shared tool approvals on stdin.
-function Invoke-Generator([ValidateSet('agents', 'claude', 'claude-settings', 'codex')][string]$Target) {
+function Invoke-Generator([ValidateSet('agents', 'claude', 'claude-settings', 'codex')][string]$Target, [string[]]$Options = @()) {
     $permissions = ''
     if ($Target -in 'claude-settings', 'codex') {
         $permissionsPath = Join-Path $RepoRoot '.agents\permissions.json'
@@ -124,11 +142,14 @@ function Invoke-Generator([ValidateSet('agents', 'claude', 'claude-settings', 'c
         $permissions = [IO.File]::ReadAllText($permissionsPath)
     }
 
+    if ($script:McpDirectory) {
+        $Options += @('--mcp-dir', $script:McpDirectory)
+    }
     if ($Mode -eq 'docker') {
-        $lines = $permissions | docker compose run --rm -T setup $Target --mode docker --repo $RepoRoot
+        $lines = $permissions | docker compose run --rm -T setup $Target --mode docker --repo $RepoRoot @Options
     }
     else {
-        $lines = $permissions | dotnet publish/setup/Prospector.AgentSetup.dll $Target --mode local --repo $RepoRoot
+        $lines = $permissions | dotnet publish/setup/Prospector.AgentSetup.dll $Target --mode local --repo $RepoRoot @Options
     }
     Assert-Native "Generating the $Target config failed (output above)."
 
@@ -137,8 +158,8 @@ function Invoke-Generator([ValidateSet('agents', 'claude', 'claude-settings', 'c
 }
 
 # Writes the file only after the generator succeeded, so a failure never leaves a half-written config.
-function Write-AgentConfig([string]$Target, [string]$RelativePath) {
-    $content = Invoke-Generator $Target
+function Write-AgentConfig([string]$Target, [string]$RelativePath, [string[]]$Options = @()) {
+    $content = Invoke-Generator $Target $Options
     $path = Join-Path $RepoRoot $RelativePath
     New-Item -ItemType Directory -Force -Path (Split-Path -Parent $path) | Out-Null
     # UTF-8 without a BOM: Windows PowerShell's Out-File would write UTF-16, which agents can't parse.
@@ -226,6 +247,7 @@ function Copy-ScoutRubric {
 # .agents\skills and .agents\permissions.json are committed. .agents\mcp.json is written on every run, for the chosen mode; the agent-specific
 # files only for installed agents.
 function Write-AgentConfigs {
+    $script:HostedClayOption = @()
     Write-Step "Writing agent configs ($Mode mode)"
     Write-AgentConfig 'agents' '.agents\mcp.json'
     Copy-ScoutRubric
@@ -241,7 +263,26 @@ function Write-AgentConfigs {
     }
 
     if (Test-Agent 'codex') {
-        Write-AgentConfig 'codex' '.codex\config.toml'
+        if ($HostedClay) {
+            $script:HostedClayOption = @('--hosted-clay')
+        }
+        elseif ($Mode -eq 'docker') {
+            if ((Test-OnPath 'dotnet') -and (Test-Native { dotnet --version })) {
+                Write-Step 'Publishing the host Clay MCP bridge for Codex'
+                try {
+                    Publish-HostMcp
+                }
+                catch {
+                    Write-Warning "Using hosted Clay for Codex. $($_.Exception.Message) Fix the publish error and rerun setup to use the bridge."
+                    $script:HostedClayOption = @('--hosted-clay')
+                }
+            }
+            else {
+                Write-Warning 'Using hosted Clay for Codex. Install the .NET SDK from global.json on the host and rerun setup to use the bridge.'
+                $script:HostedClayOption = @('--hosted-clay')
+            }
+        }
+        Write-AgentConfig 'codex' '.codex\config.toml' $script:HostedClayOption
         # Codex reads .agents\skills itself. Older setups linked or copied skills here, which loads them twice.
         # Only a link is removed: a real folder can't be told from skills someone wrote there, and it is gitignored.
         $legacy = Get-Item -Force -ErrorAction SilentlyContinue (Join-Path $RepoRoot '.codex\skills')
@@ -283,7 +324,12 @@ function Write-Summary([string]$Url, [string]$Stop) {
         Write-Host '  Claude Code  run `claude` here, then log in to clay under /mcp'
     }
     if (Test-Agent 'codex') {
-        Write-Host '  Codex        run `codex` here and trust the folder, then run `codex mcp login clay` once'
+        if ($script:HostedClayOption) {
+            Write-Host '  Codex        run `codex` here and trust the folder, then run `codex mcp login clay` to sign in'
+        }
+        else {
+            Write-Host '  Codex        run `codex` here, trust the folder, and approve Clay in your browser when prompted'
+        }
     }
     Write-Host "  Stop         $Stop"
 }
@@ -307,6 +353,7 @@ function Start-Viewer {
 
 Push-Location $RepoRoot
 try {
+    $script:McpDirectory = $null
     $Mode = Select-Mode
     Assert-Prerequisites
     Invoke-Build

@@ -50,8 +50,18 @@ Agents read their config when they start, so restart them after setup.
 
 - **Claude Code:** run `claude` in the repository and trust the folder when asked, then log in to Clay under `/mcp`.
   Setup already approved `prospector` and `clay` in `.claude/settings.json`, so Claude Code doesn't ask about them.
-- **Codex:** run `codex` in the repository and trust the folder when asked (Codex ignores `.codex/config.toml` in
-  untrusted folders), then run `codex mcp login clay` once. `codex mcp list` shows both servers.
+- **Codex:** run `codex` in the repository and trust the folder when asked.
+
+  - With the bridge, choose a workspace and approve access on the Clay sign-in page. If the browser fails to open,
+    restart Codex with plaintext logging enabled. Search `codex-tui.log` for `Clay sign-in URL` and open the link on
+    the next log line in a browser on the same machine while Codex is starting.
+    [Codex log directory setup](https://learn.chatgpt.com/docs/config-file/config-basic#log-directory)
+  - With hosted Clay, sign in with `codex mcp login clay`. To choose this connection in either run mode, append
+    `--hosted-clay` to the Bash setup command or `-HostedClay` to the Windows setup command.
+    See [Agent config](../developing/agent-config.md) for when setup selects hosted Clay automatically.
+
+  If Clay refuses the connection, ask your workspace admin whether custom MCP clients are allowed under
+  **Agent users → Allowed MCP clients → Unknown**. [Clay's workspace requirements](https://university.clay.com/docs/connect-to-clay-mcp#workspace-requirements)
 
 Both agents read the repository rules in `AGENTS.md`. What to do next: [Daily workflow](daily-workflow.md).
 

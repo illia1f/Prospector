@@ -37,6 +37,16 @@ internal static class CodexConfigWriter
             case StdioServer stdio:
                 toml.Append($"command = {Toml.Quote(stdio.Command)}\n");
                 toml.Append($"args = {Toml.QuoteAll(stdio.Args)}\n");
+                if (stdio.InheritedEnvironmentVariables is { Count: > 0 } environmentVariables)
+                {
+                    toml.Append($"env_vars = {Toml.QuoteAll(environmentVariables)}\n");
+                }
+
+                if (stdio.StartupTimeoutSeconds is int timeout)
+                {
+                    toml.Append(System.Globalization.CultureInfo.InvariantCulture, $"startup_timeout_sec = {timeout}\n");
+                }
+
                 break;
 
             case HttpServer http:

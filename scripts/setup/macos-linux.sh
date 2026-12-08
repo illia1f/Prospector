@@ -2,8 +2,9 @@
 # Spins up Prospector: checks prerequisites, builds, writes MCP configs and skill links for the agents it finds,
 # starts the web viewer.
 #
-# Usage: bash scripts/setup/macos-linux.sh [docker|local]
+# Usage: bash scripts/setup/macos-linux.sh [docker|local] [--hosted-clay]
 # Leave the mode out to be asked. Docs: docs/guide/using/getting-started.md
+# Use --hosted-clay to connect Codex directly to Clay.
 # Works with the bash 3.2 that macOS ships, and with Git Bash on Windows.
 
 # `sh macos-linux.sh` runs dash on Debian and Ubuntu, which fails on this script's bash syntax without naming the fix.
@@ -108,14 +109,27 @@ check_prerequisites() {
   fi
 }
 
+mcp_directory=''
+
+# Running agents can hold the DLLs open. Point new configs to a fresh copy after publish succeeds.
+publish_host_mcp() {
+  local directory
+  mkdir -p publish/mcp || return 1
+  directory="$(mktemp -d publish/mcp/XXXXXXXX)" || return 1
+  if ! dotnet publish src/Prospector.Mcp -c Release -o "$directory"; then
+    rm -rf "$directory"
+    return 1
+  fi
+  mcp_directory="$directory"
+}
+
 build() {
   if [ "$mode" = docker ]; then
     step "Building the Docker image (the first build takes a few minutes)"
     docker compose build || fail "the Docker build failed (output above)."
   else
     step "Publishing the MCP server and the config generator"
-    dotnet publish src/Prospector.Mcp -c Release -o publish/mcp ||
-      fail "publishing the MCP server failed. If an agent is running it, close the agent (Windows locks publish/mcp) and run setup again."
+    publish_host_mcp || fail 'publishing the host MCP server failed (output above).'
     dotnet publish tools/Prospector.AgentSetup -c Release -o publish/setup || fail "publishing the config generator failed (output above)."
   fi
 }
@@ -123,8 +137,10 @@ build() {
 # Prints one config; $1 is agents, claude, claude-settings or codex. The claude-settings and codex configs read the
 # shared tool approvals on stdin.
 generate() {
+  local target="$1"
+  shift
   permissions=/dev/null
-  case "$1" in
+  case "$target" in
     claude-settings | codex)
       # The file is committed, so a missing one is a broken checkout. Stop: a config written without it would let
       # tools that spend credits run unasked.
@@ -133,19 +149,24 @@ generate() {
       permissions=.agents/permissions.json
       ;;
   esac
+  if [ -n "$mcp_directory" ]; then
+    set -- "$@" --mcp-dir "$mcp_directory"
+  fi
   if [ "$mode" = docker ]; then
-    docker compose run --rm -T setup "$1" --mode docker --repo "$repo_root" < "$permissions"
+    docker compose run --rm -T setup "$target" --mode docker --repo "$repo_root" "$@" < "$permissions"
   else
-    dotnet publish/setup/Prospector.AgentSetup.dll "$1" --mode local --repo "$repo_root" < "$permissions"
+    dotnet publish/setup/Prospector.AgentSetup.dll "$target" --mode local --repo "$repo_root" "$@" < "$permissions"
   fi
 }
 
 # Writes the file only after the generator succeeded, so a failure never leaves a half-written config.
 write_config() {
-  content="$(generate "$1")" || fail "generating $2 failed (output above)."
-  mkdir -p "$(dirname "$2")"
-  printf '%s\n' "$content" > "$2"
-  printf '  wrote %s\n' "$2"
+  local target="$1" destination="$2"
+  shift 2
+  content="$(generate "$target" "$@")" || fail "generating $destination failed (output above)."
+  mkdir -p "$(dirname "$destination")"
+  printf '%s\n' "$content" > "$destination"
+  printf '  wrote %s\n' "$destination"
 }
 
 # Marks the SKILL.md files setup writes, so a re-run can tell them from skills someone created in .claude/skills.
@@ -231,7 +252,24 @@ write_agent_configs() {
   fi
 
   if uses_agent codex; then
-    write_config codex .codex/config.toml
+    if [ -z "$hosted_clay_option" ] && [ "$mode" = docker ]; then
+      if has dotnet && dotnet --version > /dev/null 2>&1; then
+        step 'Publishing the host Clay MCP bridge for Codex'
+        if ! publish_host_mcp; then
+          warn 'Using hosted Clay for Codex. The host MCP publish failed (see output above). Fix the publish error and rerun setup to use the bridge.'
+          hosted_clay_option=--hosted-clay
+        fi
+      else
+        warn 'Using hosted Clay for Codex. Install the .NET SDK from global.json on the host and rerun setup to use the bridge.'
+        hosted_clay_option=--hosted-clay
+      fi
+    fi
+    if [ -z "$hosted_clay_option" ] && [ "$(uname -s)" = Linux ] &&
+       ! dotnet "$mcp_directory/Prospector.Mcp.dll" --check-clay-credential-store; then
+      warn 'Using hosted Clay for Codex. The bridge needs libsecret and an unlocked default Secret Service keyring.'
+      hosted_clay_option=--hosted-clay
+    fi
+    write_config codex .codex/config.toml ${hosted_clay_option:+"$hosted_clay_option"}
     # Codex reads .agents/skills itself. Older setups linked or copied skills here, which loads them twice.
     # Only a link is removed: a real folder can't be told from skills someone wrote there, and it is gitignored.
     if [ -L .codex/skills ]; then
@@ -295,7 +333,11 @@ print_summary() {
     printf '  Claude Code  run `claude` here, then log in to clay under /mcp\n'
   fi
   if uses_agent codex; then
-    printf '  Codex        run `codex` here and trust the folder, then run `codex mcp login clay` once\n'
+    if [ -n "$hosted_clay_option" ]; then
+      printf '  Codex        run `codex` here and trust the folder, then run `codex mcp login clay` to sign in\n'
+    else
+      printf '  Codex        run `codex` here, trust the folder, and approve Clay in your browser when prompted\n'
+    fi
   fi
   printf '  Stop         %s\n' "$2"
 }
@@ -318,10 +360,24 @@ start_viewer() {
   fi
 }
 
-case "${1:-}" in -h | --help) show_help; exit 0 ;; esac
-[ "$#" -le 1 ] || usage_error "expected one mode, got $# arguments"
+requested_mode=''
+hosted_clay_option=''
+for argument in "$@"; do
+  case "$argument" in
+    -h | --help) show_help; exit 0 ;;
+    --hosted-clay)
+      [ -z "$hosted_clay_option" ] || usage_error 'expected --hosted-clay at most once'
+      hosted_clay_option="$argument"
+      ;;
+    -* | '') usage_error "unknown argument '$argument'" ;;
+    *)
+      [ -z "$requested_mode" ] || usage_error 'expected one mode'
+      requested_mode="$argument"
+      ;;
+  esac
+done
 refuse_sudo
-choose_mode "${1:-}"
+choose_mode "$requested_mode"
 check_prerequisites
 build
 write_agent_configs

@@ -24,8 +24,7 @@ Prospector.Web ─┘                                        ▲
 
 - **Profile keys identify people.** Every person has a key of the form `platform:id` (`Domain/People/ProfileKey.cs`),
   and every lookup and "already seen?" check uses it. The core names no platform: see [Platforms](platforms.md).
-- **Platforms are packs.** A new search source is a skill and a setup entry, with no server code; only a platform whose
-  profile URLs identify people adds one class in `Application/Platforms/`.
+- **Platforms are packs.** See [Platforms](platforms.md) for source registration, identity hosts, and the Clay bridge.
 - **Search slices.** Filters are normalised and hashed (`Domain/Searches/SearchFilters.cs`), so the same filters in any
   spelling resume the same search, page and cursor in any session.
 - **Agents propose, I decide.** The MCP server has no accept / reject tools. Only the web viewer can turn a prospect
